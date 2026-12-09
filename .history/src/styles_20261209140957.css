@@ -1,0 +1,97 @@
+
+  .erp-callout-list {
+    gap: 9px;
+  }
+
+  .erp-callout {
+    min-height: 58px;
+  }
+
+  .client-logo-card {
+    flex-basis: 160px;
+    min-height: 130px;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 18px;
+  }
+
+  .footer-brand-group {
+    grid-column: 1 / -1;
+  }
+
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --page-gutter: 15px;
+  }
+
+  .brand-logo {
+    width: 138px;
+  }
+
+  .hero,
+  .hero-content {
+    min-height: 700px;
+  }
+
+  .hero h1 {
+    font-size: 2.55rem;
+  }
+
+  .hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: min(100%, 260px);
+  }
+
+  .hero-actions .button {
+    width: 100%;
+  }
+
+  .footer-main {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand-group {
+    grid-column: auto;
+  }
+}
+
+/* Avoid hover-only interactions on touch screens and respect user motion settings. */
+@media (hover: hover) and (pointer: fine) {
+  .service-card:hover,
+  .technology-card:hover,
+  .group-company-card:hover,
+  .infra-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .client-logo-track,
+  .coverage-route,
+  .coverage-marker-pulse {
+    animation: none !important;
+  }
+}
