@@ -1,6 +1,38 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
-import revrunLogo from "./assets/revrun-logo.png";
+import warehouseCapabilitiesImage from "./assets/revrun-warehouse-capabilities.webp";
+import geminiHeroImage from "./assets/Gemini_Generated_Image_1989635cddc9fcca.png";
+import geminiWarehouseOperations from "./assets/Gemini_Generated_Image_70914c310d125c66.png";
+import heroImageThree from "./assets/img 3.png";
+
+// Keep the newly supplied REVRUN capabilities collage and restore the three
+// original homepage visuals as a rotating hero slideshow.
+const groupHeroImages = [
+  {
+    src: warehouseCapabilitiesImage,
+    alt: "REVRUN Logistics warehouse capabilities collage showing storage, inventory management, cross-docking, material handling and dispatch",
+    fit: "contain",
+  },
+  {
+    src: geminiHeroImage,
+    alt: "REVRUN branded logistics truck outside a warehouse facility",
+    fit: "cover",
+  },
+  {
+    src: heroImageThree,
+    alt: "Warehouse team member handling palletised goods during logistics operations",
+    fit: "cover",
+  },
+  {
+    src: geminiWarehouseOperations,
+    alt: "Large REVRUN warehouse interior with organised inventory and storage",
+    fit: "cover",
+  },
+];
+
+const groupWhatsAppUrl =
+  "https://wa.me/?text=" +
+  encodeURIComponent("Hello REVRUN Logistics, I would like a logistics quote.");
 
 const services = [
   {
@@ -408,10 +440,10 @@ const infrastructure = [
 // Approximate city positions for locations approved for display by REVRUN.
 // These are city coordinates, not facility addresses.
 const coverageLocations = [
-  { id: "siliguri", city: "Siliguri", type: "REVRUN", longitude: 88.3953, latitude: 26.7271, tooltipSide: "left" },
+  { id: "siliguri", city: "Siliguri", type: "REVRUN", longitude: 88.3953, latitude: 26.7271, tooltipSide: "right" },
   { id: "patna", city: "Patna", type: "REVRUN", longitude: 85.1376, latitude: 25.5941, tooltipSide: "left" },
   { id: "kolkata", city: "Kolkata", type: "REVRUN", longitude: 88.3639, latitude: 22.5726, tooltipSide: "left" },
-  { id: "indore", city: "Indore", type: "REVRUN", longitude: 75.8577, latitude: 22.7196, tooltipSide: "right" },
+  { id: "indore", city: "Indore", type: "REVRUN", longitude: 75.8577, latitude: 22.7196, tooltipSide: "left" },
   { id: "hyderabad", city: "Hyderabad", type: "REVRUN", longitude: 78.4867, latitude: 17.385, tooltipSide: "right" },
   { id: "chennai", city: "Chennai", type: "REVRUN", longitude: 80.2707, latitude: 13.0827, tooltipSide: "right" },
 ];
@@ -420,24 +452,31 @@ const coverageMapProjection = {
   width: 600,
   height: 700,
   minLongitude: 68.09347709896305,
+  maxLongitude: 97.4,
+  minLatitude: 6.75,
   maxLatitude: 37.077491176566696,
-  scale: 20,
-  longitudeFactor: Math.cos((22 * Math.PI) / 180),
-  offsetX: 28,
-  offsetY: 45,
+  bounds: { left: 28, right: 29, top: 45, bottom: 48 },
 };
 
 function projectCoverageLocation({ longitude, latitude }) {
+  const mapWidth =
+    coverageMapProjection.width -
+    coverageMapProjection.bounds.left -
+    coverageMapProjection.bounds.right;
+  const mapHeight =
+    coverageMapProjection.height -
+    coverageMapProjection.bounds.top -
+    coverageMapProjection.bounds.bottom;
+
   return {
-    x:
-      coverageMapProjection.offsetX +
-      (longitude - coverageMapProjection.minLongitude) *
-        coverageMapProjection.longitudeFactor *
-        coverageMapProjection.scale,
-    y:
-      coverageMapProjection.offsetY +
-      (coverageMapProjection.maxLatitude - latitude) *
-        coverageMapProjection.scale,
+    x: coverageMapProjection.bounds.left +
+      ((longitude - coverageMapProjection.minLongitude) /
+        (coverageMapProjection.maxLongitude - coverageMapProjection.minLongitude)) *
+        mapWidth,
+    y: coverageMapProjection.bounds.top +
+      ((coverageMapProjection.maxLatitude - latitude) /
+        (coverageMapProjection.maxLatitude - coverageMapProjection.minLatitude)) *
+        mapHeight,
   };
 }
 
@@ -487,9 +526,7 @@ const technologyItems = [
 ];
 
 const groupCompanies = [
-  "Revrun Logistics Pvt. Ltd.",
-  "Revrun Logistics Solution",
-  "RMR Agency",
+  "Revrun Logistics Private Limited",
 ];
 
 function Brand({ footer = false }) {
@@ -497,9 +534,17 @@ function Brand({ footer = false }) {
     <Link
       className={`brand${footer ? " brand-footer" : ""}`}
       to="/"
-      aria-label="REVRUN Logistics home"
+      aria-label="REVRUN Group of Companies home"
     >
-      <img className="brand-logo" src={revrunLogo} alt="REVRUN Logistics Private Limited" />
+      <img className="brand-logo" src="/revrun-group-logo.webp" alt="REVRUN Group of Companies" />
+      {!footer && (
+        <img
+          className="brand-logo-red-initial"
+          src="/revrun-group-logo.webp"
+          alt=""
+          aria-hidden="true"
+        />
+      )}
     </Link>
   );
 }
@@ -635,19 +680,63 @@ function ServiceIcon({ type }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const navLinks = [
+  const [isCompact, setIsCompact] = useState(false);
+  const mobileMenuToggleRef = useRef(null);
+  const { pathname } = useLocation();
+  const isLogisticsPage = pathname === "/logistics";
+  const navItems = [
     { label: "Home", href: "/" },
-    { label: "About Us", href: "/#about" },
-    { label: "Services" },
-    { label: "Technology", href: "/#technology" },
-    { label: "Infrastructure", href: "/#infrastructure" },
-    { label: "Our Clients", href: "/#clients" },
+    {
+      label: "Company",
+      links: [
+        { label: "About Us", href: "/about" },
+        { label: "Leadership", href: "/leadership" },
+        { label: "Our Presence", href: "/presence" },
+        { label: "Sustainability", href: "/sustainability" },
+      ],
+    },
+    {
+      label: "Businesses",
+      links: [
+        { label: "Our Companies", href: "/businesses" },
+        { label: "Business Verticals", href: "/businesses/verticals" },
+        { label: "Transport ERP Software", href: "/transport-erp" },
+      ],
+    },
+    { label: "News & Insights", href: "/news-insights" },
     { label: "Careers", href: "/careers" },
-    { label: "Contact Us", href: "/#contact" },
+    { label: "Contact", href: "/contact" },
   ];
 
+  useEffect(() => {
+    const updateCompactState = () => setIsCompact(window.scrollY > 72);
+    updateCompactState();
+    window.addEventListener("scroll", updateCompactState, { passive: true });
+
+    return () => window.removeEventListener("scroll", updateCompactState);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        mobileMenuToggleRef.current?.focus();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [menuOpen]);
+
   return (
-    <header className="site-header">
+    <header className={`site-header${isCompact ? " is-compact" : ""}`}>
       <div className="top-info-bar">
         <div className="top-info-inner">
           <div className="top-info-details">
@@ -660,95 +749,90 @@ function Header() {
               </span>
               Kolkata, West Bengal, India
             </span>
-            <span className="top-info-coverage">Pan India Logistics Services</span>
+            <span className="top-info-coverage">Diversified Indian Business Group</span>
             <a href="mailto:info@revrunlogistics.com">info@revrunlogistics.com</a>
-          </div>
-          <div className="top-social" aria-label="Social media">
-            <span aria-hidden="true" title="LinkedIn">
-              <svg viewBox="0 0 24 24"><path d="M5.2 8.6H2.1V22h3.1V8.6ZM3.7 2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM22 14.3c0-4-2.1-5.9-4.9-5.9a4.2 4.2 0 0 0-3.8 2.1V8.6h-3V22h3.1v-6.6c0-1.8.4-3.5 2.6-3.5s2.2 2 2.2 3.6V22H22v-7.7Z"/></svg>
-            </span>
-            <span aria-hidden="true" title="Facebook">
-              <svg viewBox="0 0 24 24"><path d="M13.5 22v-9h3l.5-3.5h-3.5V7.3c0-1 .3-1.7 1.8-1.7h1.9V2.5c-.9-.1-1.8-.2-2.7-.2-2.7 0-4.5 1.7-4.5 4.7v2.5H7v3.5h3V22h3.5Z"/></svg>
-            </span>
-            <span aria-hidden="true" title="Instagram">
-              <svg viewBox="0 0 24 24"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2.2A2.8 2.8 0 0 0 4.2 7v10A2.8 2.8 0 0 0 7 19.8h10a2.8 2.8 0 0 0 2.8-2.8V7A2.8 2.8 0 0 0 17 4.2H7Zm5 3a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0 2.2a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2Zm5.1-3.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg>
-            </span>
           </div>
         </div>
       </div>
       <div className="header-inner">
         <Brand />
         <button
+          ref={mobileMenuToggleRef}
           className="mobile-menu-toggle"
           type="button"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
           onClick={() => setMenuOpen(!menuOpen)}
         >
           <span />
           <span />
         </button>
-        <div className={`header-navigation${menuOpen ? " is-open" : ""}`}>
+        {menuOpen && (
+          <button
+            className="mobile-menu-backdrop"
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+        <div
+          id="primary-navigation"
+          className={`header-navigation${menuOpen ? " is-open" : ""}`}
+        >
           <nav className="main-nav" aria-label="Main navigation">
-            {navLinks.map(({ label, href }) =>
-              label === "Services" ? (
-                <details className="services-dropdown" key={label}>
-                  <summary>
-                    Services <span className="nav-chevron" aria-hidden="true" />
-                  </summary>
-                  <div className="services-menu">
-                    <a
-                      className="services-menu-all"
-                      href="/#services"
+            {navItems.map((item) => item.links ? (
+              <details className="services-dropdown nav-dropdown" key={item.label}>
+                <summary aria-haspopup="true">
+                  {item.label}<span className="nav-chevron" aria-hidden="true" />
+                </summary>
+                <div className="services-menu">
+                  {item.links.map((link) => (
+                    <Link
+                      key={link.label}
+                      to={link.href}
                       onClick={() => setMenuOpen(false)}
                     >
-                      View all services <ArrowIcon />
-                    </a>
-                    {services.map((service) => (
-                      <Link
-                        key={service.slug}
-                        to={`/services/${service.slug}`}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {service.title}
-                      </Link>
-                    ))}
-                  </div>
-                </details>
-              ) : (
-                <a
-                  key={label}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {label}
-                </a>
-              ),
-            )}
-          </nav>
-          <a className="header-quote" href="/#contact">
-            Get a Quote <ArrowIcon />
-          </a>
-          <details className="login-dropdown">
-            <summary aria-label="Open login portals">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.5" />
-                <path d="M4.5 21c.7-4.3 3.2-6.5 7.5-6.5s6.8 2.2 7.5 6.5" />
-              </svg>
-              <span className="login-tooltip">Login</span>
-            </summary>
-            <div className="login-menu">
-              <a
-                href="https://lr.revrungroup.com/"
-                target="_blank"
-                rel="noreferrer"
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            ) : (
+              <Link
+                key={item.label}
+                to={item.href}
+                onClick={() => setMenuOpen(false)}
               >
-                Employee Login <ArrowIcon diagonal />
-              </a>
-              <Link to="/hr-login">HR Login <ArrowIcon /></Link>
-              <Link to="/client-login">Client Login <ArrowIcon /></Link>
-            </div>
-          </details>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="header-actions">
+            <Link className="header-quote" to="/contact">
+              {isLogisticsPage ? "Get a Quote" : "Start a Conversation"} <ArrowIcon />
+            </Link>
+            <details className="login-dropdown">
+              <summary aria-label="Login">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.5" />
+                  <path d="M4.5 21c.7-4.3 3.2-6.5 7.5-6.5s6.8 2.2 7.5 6.5" />
+                </svg>
+                <span className="login-tooltip">Login</span>
+              </summary>
+              <div className="login-menu">
+                <a
+                  href="https://lr.revrungroup.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Employee / Branch Login <ArrowIcon diagonal />
+                </a>
+                <Link to="/hr-login">HR Login <ArrowIcon /></Link>
+                <Link to="/client-login">Client Login <ArrowIcon /></Link>
+              </div>
+            </details>
+          </div>
         </div>
       </div>
     </header>
@@ -825,42 +909,78 @@ function Hero() {
             transportation and supply-chain operations for businesses across India.
           </p>
           <div className="hero-actions">
-            <a className="button button-red" href="/#contact">
+            <Link className="button button-red" to="/contact">
               Get in Touch <ArrowIcon />
-            </a>
+            </Link>
             <a className="button button-outline" href={whatsappUrl} target="_blank" rel="noreferrer">
               WhatsApp <ArrowIcon diagonal />
             </a>
           </div>
         </div>
-        <div className="hero-note">
-          <span className="hero-note-mark">R.</span>
-          <p>Moving goods.<br />Connecting business.</p>
+        <div className="hero-quick-quote" id="quick-quote">
+          <span className="hero-quick-label">Start with a route</span>
+          <h2>Tell us what needs to move.</h2>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const formData = new FormData(event.currentTarget);
+              const route = [
+                formData.get("pickup"),
+                formData.get("delivery"),
+              ].filter(Boolean).join(" to ");
+              const locationField = document.querySelector(
+                '.contact-form input[name="location"]',
+              );
+              if (locationField) locationField.value = route;
+              const messageField = document.querySelector(
+                '.contact-form textarea[name="message"]',
+              );
+              if (messageField && !messageField.value) {
+                messageField.value = `Please quote for the following route: ${route}.`;
+              }
+              window.location.hash = "contact";
+            }}
+          >
+            <label>
+              Pickup city
+              <input name="pickup" placeholder="Pickup city / pincode" required />
+            </label>
+            <label>
+              Delivery city
+              <input name="delivery" placeholder="Delivery city / pincode" required />
+            </label>
+            <button className="button button-red" type="submit">
+              Continue to quote <ArrowIcon />
+            </button>
+          </form>
+          <p>Share the route and one requirement. No account needed.</p>
         </div>
       </div>
-      <a className="scroll-cue" href="/#about">
-        <span /> Scroll to explore
-      </a>
+      <Link className="scroll-cue" to="/about">
+        <span /> Explore REVRUN Group
+      </Link>
     </section>
   );
 }
 
 function CompanyHighlights() {
   const highlights = [
-    ["warehouse", "3PL & 4PL Solutions"],
-    ["route", "Pan India Coverage"],
-    ["inventory", "Technology Driven"],
-    ["shield", "Quality Operations"],
-    ["support", "Customer Focused"],
+    ["warehouse", "3PL & 4PL", "Integrated operating models"],
+    ["route", "Pan India", "Partner-led coverage"],
+    ["inventory", "Warehouse", "Storage and fulfilment"],
+    ["shield", "Operations", "Clear responsibilities"],
   ];
 
   return (
-    <section className="highlights-section" aria-label="REVRUN capabilities">
-      <div className="page-width highlights-grid">
-        {highlights.map(([icon, label]) => (
-          <div className="highlight-item" key={label}>
-            <ServiceIcon type={icon} />
-            <span>{label}</span>
+    <section className="trust-bar" aria-label="REVRUN capabilities">
+      <div className="page-width trust-bar-grid">
+        {highlights.map(([icon, label, detail]) => (
+          <div className="trust-bar-item" key={label}>
+            <span className="trust-bar-icon" aria-hidden="true"><ServiceIcon type={icon} /></span>
+            <div>
+              <strong>{label}</strong>
+              <span>{detail}</span>
+            </div>
           </div>
         ))}
       </div>
@@ -929,14 +1049,14 @@ function About() {
             service, REVRUN aims to support businesses with dependable logistics
             solutions across PAN INDIA.
           </p>
-          <a
+          <Link
             className="text-link"
-            href="/#services"
+            to="/logistics#services"
             data-reveal="right"
             style={{ "--reveal-delay": "310ms" }}
           >
             Discover our services <ArrowIcon />
-          </a>
+          </Link>
         </div>
       </div>
     </section>
@@ -971,9 +1091,9 @@ function Solutions() {
               and transportation—delivered with a clear focus on day-to-day
               execution.
             </p>
-            <a className="text-link" href="/#services">
+            <Link className="text-link" to="/logistics#services">
               Explore our services <ArrowIcon />
-            </a>
+            </Link>
           </article>
           <article
             className="solution-panel solution-four"
@@ -987,9 +1107,9 @@ function Solutions() {
               operational information together around your wider supply-chain
               requirements.
             </p>
-            <a className="text-link" href="/#contact">
+            <Link className="text-link" to="/contact">
               Shape a solution <ArrowIcon />
-            </a>
+            </Link>
           </article>
         </div>
       </div>
@@ -1030,9 +1150,9 @@ function PackagingServices() {
               <li key={activity}>{activity}</li>
             ))}
           </ul>
-          <a className="text-link" href="/#contact">
+          <Link className="text-link" to="/contact">
             Discuss packaging requirements <ArrowIcon />
-          </a>
+          </Link>
         </div>
       </div>
     </section>
@@ -1048,27 +1168,50 @@ function Technology() {
           title="Technology Supporting Our Logistics Operations"
           description="Our teams use clear processes, coordinated information and timely updates to support everyday logistics activities."
         />
-        <div className="technology-grid">
-          {technologyItems.map((item, index) => (
-            <article
-              className="technology-card"
-              key={item.title}
-              data-reveal="up"
-              style={{ "--reveal-delay": `${(index % 3) * 70}ms` }}
-            >
-              <div className="technology-card-copy">
-                <div className="technology-card-top">
-                  <ServiceIcon type={item.icon} />
-                  <span>{String(index + 1).padStart(2, "0")}</span>
+        <div className="technology-redesign">
+          <div className="technology-proof-panel" data-reveal="left">
+            <span className="technology-proof-label">ILLUSTRATIVE OPERATING VIEW</span>
+            <div className="technology-dashboard-window">
+              <aside>
+                <strong>R.</strong>
+                <span className="is-active">Overview</span>
+                <span>Inventory</span>
+                <span>Dispatch</span>
+                <span>Documents</span>
+              </aside>
+              <div className="technology-dashboard-main">
+                <header><span>Operations dashboard</span><small>Activity view</small></header>
+                <div className="technology-metrics">
+                  <div><span>Orders</span><strong>—</strong></div>
+                  <div><span>Stock</span><strong>—</strong></div>
+                  <div><span>Dispatch</span><strong>—</strong></div>
                 </div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <ul>
-                  {item.points.map((point) => <li key={point}>{point}</li>)}
-                </ul>
+                <div className="technology-chart" aria-hidden="true">
+                  {[42, 68, 54, 78, 62, 86, 71, 92].map((height, index) => (
+                    <span key={index} style={{ "--technology-bar": `${height}%` }} />
+                  ))}
+                </div>
               </div>
-            </article>
-          ))}
+            </div>
+          </div>
+          <div className="technology-question-list" data-reveal="right">
+            {[
+              ["Where is it?", "Inventory visibility, stock movement and reconciliation."],
+              ["When will it move?", "Dispatch planning, transport coordination and delivery follow-up."],
+              ["What is the proof?", "PODs, movement records, reporting and exception logs."],
+            ].map(([question, answer], index) => (
+              <article key={question}>
+                <span>0{index + 1}</span>
+                <div><h3>{question}</h3><p>{answer}</p></div>
+              </article>
+            ))}
+            <details className="technology-capability-details">
+              <summary>View all operational capabilities</summary>
+              <ul>
+                {technologyItems.map((item) => <li key={item.title}>{item.title}</li>)}
+              </ul>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -1093,7 +1236,7 @@ function ServiceDetailPage({ service }) {
             <nav className="breadcrumbs" aria-label="Breadcrumb">
               <Link to="/">Home</Link>
               <span aria-hidden="true">/</span>
-              <Link to="/#services">Services</Link>
+              <Link to="/logistics#services">Services</Link>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{service.title}</span>
             </nav>
@@ -1142,10 +1285,10 @@ function ServiceDetailPage({ service }) {
                 <p>Discuss your {service.title.toLowerCase()} requirements with our team.</p>
               </div>
               <div className="service-detail-actions">
-                <a className="button button-red" href="/#contact">
+                <Link className="button button-red" to="/contact">
                   Contact Our Team <ArrowIcon />
-                </a>
-                <Link className="text-link" to="/#services">
+                </Link>
+                <Link className="text-link" to="/logistics#services">
                   All services <ArrowIcon />
                 </Link>
               </div>
@@ -1160,6 +1303,8 @@ function ServiceDetailPage({ service }) {
 
 function Coverage() {
   const [activeLocation, setActiveLocation] = useState(null);
+  const selectedLocation =
+    coverageLocations.find((location) => location.id === activeLocation) ?? coverageLocations[2];
 
   return (
     <section className="coverage-section" aria-labelledby="coverage-title">
@@ -1171,11 +1316,18 @@ function Coverage() {
             From strategic locations to nationwide movement, REVRUN connects
             businesses through coordinated logistics and supply-chain solutions.
           </p>
-          <a className="coverage-link" href="/#contact">
+          <Link className="coverage-link" to="/contact">
             Connect with our team <ArrowIcon />
-          </a>
+          </Link>
         </div>
         <div className="coverage-map-wrap" data-reveal="right">
+          <div className="coverage-map-toolbar">
+            <div>
+              <span>NETWORK OVERVIEW</span>
+              <strong>India · City-level coverage</strong>
+            </div>
+            <span className="coverage-map-status">Illustrative map</span>
+          </div>
           <div
             className="coverage-map-stage"
             role="group"
@@ -1231,6 +1383,20 @@ function Coverage() {
               );
             })}
           </div>
+          <div className="coverage-map-legend">
+            <span><i aria-hidden="true" /> Approximate city position</span>
+            <span>Select a marker to view</span>
+          </div>
+          <aside className="coverage-detail-panel" aria-live="polite">
+            <span>Selected location</span>
+            <h3>{selectedLocation.city}</h3>
+            <ul>
+              <li><i className="is-confirmed" /> Warehousing coordination</li>
+              <li><i className="is-confirmed" /> Transport coordination</li>
+              <li><i /> Partner coverage may apply</li>
+            </ul>
+            <Link to="/contact">Check this route <ArrowIcon /></Link>
+          </aside>
           <p className="coverage-map-note">
             Illustrative network map. Red markers show approximate city locations,
             not confirmed facilities or exact addresses. State-boundary data:{" "}
@@ -1422,29 +1588,26 @@ function WhyRevrun() {
   ];
   return (
     <section className="why-section section-pad" aria-labelledby="why-title">
-      <div className="page-width">
-        <div className="why-heading" data-reveal="up">
+      <div className="page-width why-ledger-layout">
+        <div className="why-heading why-ledger-heading" data-reveal="up">
           <span className="eyebrow eyebrow-light">Why Choose REVRUN GROUP?</span>
-          <h2 id="why-title">One Group. Complete Business Support.</h2>
+          <h2 id="why-title">We remove uncertainty from logistics execution.</h2>
+          <p>Specific operating commitments, clear responsibilities and accountable coordination.</p>
         </div>
-        <div className="benefit-grid">
+        <div className="why-proof-ledger">
           {benefits.map((benefit) => (
             <article
-              className="benefit-card"
+              className="why-ledger-item"
               key={benefit.number}
               data-reveal="up"
               style={{ "--reveal-delay": `${Number(benefit.number) * 55}ms` }}
             >
-              <div className="benefit-card-top">
-                <span className="benefit-number">{benefit.number}</span>
-                <span className="benefit-icon" aria-hidden="true">
-                  <ServiceIcon type={benefit.icon} />
-                </span>
+              <span className="why-ledger-number">{benefit.number}</span>
+              <div>
+                <span className="benefit-label">{benefit.label}</span>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.description}</p>
               </div>
-              <span className="benefit-label">{benefit.label}</span>
-              <h3>{benefit.title}</h3>
-              <p>{benefit.description}</p>
-              <span className="benefit-accent" aria-hidden="true" />
             </article>
           ))}
         </div>
@@ -1534,6 +1697,18 @@ function ErpShowcase() {
     },
   ];
   const [expandedCategory, setExpandedCategory] = useState(null);
+  const serviceCarouselRef = useRef(null);
+  const [autoScrollPaused, setAutoScrollPaused] = useState(false);
+
+  useEffect(() => {
+    if (autoScrollPaused) return undefined;
+
+    const intervalId = window.setInterval(
+      () => moveServiceCarousel(serviceCarouselRef.current, 1),
+      5000
+    );
+    return () => window.clearInterval(intervalId);
+  }, [autoScrollPaused]);
 
   return (
     <section
@@ -1542,43 +1717,89 @@ function ErpShowcase() {
       aria-label="Our Services"
     >
       <div className="page-width">
-        <div className="service-offering-grid">
-          {categories.map((category) => (
-            <article
-              className={`service-offering-card${expandedCategory === category.number ? " is-expanded" : ""}`}
-              key={category.number}
-            >
-              <button
-                className="service-offering-trigger"
-                type="button"
-                aria-expanded={expandedCategory === category.number}
-                aria-controls={`service-offering-description-${category.number}`}
-                onClick={() =>
-                  setExpandedCategory((current) =>
-                    current === category.number ? null : category.number
-                  )
-                }
+        <div className="erp-redesign-heading" data-reveal="up">
+          <div>
+            <span className="eyebrow">Operating model</span>
+            <h2>Two ways we run your supply chain.</h2>
+          </div>
+          <p>Start with a managed operating model, then add specialist services around your requirement.</p>
+        </div>
+        <div className="service-offering-carousel" role="region" aria-roledescription="carousel" aria-label="Our services">
+          <div
+            className="service-offering-grid"
+            ref={serviceCarouselRef}
+            tabIndex={0}
+            onMouseEnter={() => setAutoScrollPaused(true)}
+            onMouseLeave={() => setAutoScrollPaused(false)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                setAutoScrollPaused(true);
+                moveServiceCarousel(
+                  serviceCarouselRef.current,
+                  event.key === "ArrowRight" ? 1 : -1
+                );
+              }
+            }}
+          >
+            {categories.map((category) => (
+              <article
+                className={`service-offering-card${expandedCategory === category.number ? " is-expanded" : ""}`}
+                key={category.number}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${category.title}, service ${category.number} of ${categories.length}`}
               >
-                <span className="service-offering-top">
-                  <span className="service-offering-icon" aria-hidden="true">
-                    <ServiceIcon type={category.icon} />
-                  </span>
-                  <span className="service-offering-number">{category.number}</span>
-                </span>
-                <span className="service-offering-label">{category.label}</span>
-                <span className="service-offering-title">{category.title}</span>
-                <span className="service-offering-hint" aria-hidden="true">
-                  Explore <span>+</span>
-                </span>
-                <span
-                  className="service-offering-description"
-                  id={`service-offering-description-${category.number}`}
+                <button
+                  className="service-offering-trigger"
+                  type="button"
+                  aria-expanded={expandedCategory === category.number}
+                  aria-controls={`service-offering-description-${category.number}`}
+                  onClick={() => {
+                    setAutoScrollPaused(true);
+                    setExpandedCategory((current) =>
+                      current === category.number ? null : category.number
+                    );
+                  }}
                 >
-                  {category.description}
-                </span>
-              </button>
-            </article>
-          ))}
+                  <span className="service-offering-top">
+                    <span className="service-offering-icon" aria-hidden="true">
+                      <ServiceIcon type={category.icon} />
+                    </span>
+                    <span className="service-offering-number">{category.number}</span>
+                  </span>
+                  <span className="service-offering-label">{category.label}</span>
+                  <span className="service-offering-title">{category.title}</span>
+                  <span className="service-offering-hint" aria-hidden="true">
+                    Explore <span>+</span>
+                  </span>
+                  <span
+                    className="service-offering-description"
+                    id={`service-offering-description-${category.number}`}
+                  >
+                    {category.description}
+                  </span>
+                </button>
+              </article>
+            ))}
+          </div>
+          <div className="service-offering-controls">
+            <button type="button" aria-label="Previous services" onClick={() => {
+              setAutoScrollPaused(true);
+              moveServiceCarousel(serviceCarouselRef.current, -1);
+            }}>‹</button>
+            <button
+              type="button"
+              aria-label={autoScrollPaused ? "Resume automatic scrolling" : "Pause automatic scrolling"}
+              onClick={() => setAutoScrollPaused((paused) => !paused)}
+            >
+              {autoScrollPaused ? "Play" : "Pause"}
+            </button>
+            <button type="button" aria-label="Next services" onClick={() => {
+              setAutoScrollPaused(true);
+              moveServiceCarousel(serviceCarouselRef.current, 1);
+            }}>›</button>
+          </div>
         </div>
         <div className="erp-showcase-stage">
           <div className="erp-callout-list erp-callout-list-left">
@@ -1755,50 +1976,55 @@ function IndustrySolutions() {
       aria-labelledby="industry-title"
     >
       <div className="page-width">
-        <SectionHeading
-          id="industry-title"
-          eyebrow="Industry-focused logistics"
-          title="Solutions shaped around your supply chain."
-          description="Logistics support can be discussed and scoped around operating requirements across these sectors."
-          centered
-        />
-        <div className="industry-grid">
-          {industrySolutions.map((industry, index) => (
-            <button
-              className={`industry-card${expandedIndustry === industry.name ? " is-expanded" : ""}`}
-              key={industry.name}
-              type="button"
-              aria-expanded={expandedIndustry === industry.name}
-              aria-controls={`industry-description-${index + 1}`}
-              onClick={() =>
-                setExpandedIndustry((current) =>
-                  current === industry.name ? null : industry.name
-                )
-              }
-            >
-              <span className="industry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <span className="industry-card-photo" aria-hidden="true">
-                <img
-                  src={industry.image}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span className="industry-icon" aria-hidden="true">
-                <ServiceIcon type={industry.icon} />
-              </span>
-              <span className="industry-card-copy">
-                <span className="industry-card-title">{industry.name}</span>
-                <span
-                  className="industry-card-description"
-                  id={`industry-description-${index + 1}`}
+        <div className="industry-redesign-layout">
+          <aside className="industry-category-rail">
+            <span className="eyebrow">Industry-focused logistics</span>
+            <h2 id="industry-title">Built for how your sector moves.</h2>
+            <p>Logistics support scoped around operating requirements, not a generic rate card.</p>
+            <div className="industry-category-chips" aria-label="Industry categories">
+              {industrySolutions.map((industry, index) => (
+                <button
+                  type="button"
+                  key={industry.name}
+                  className={expandedIndustry === industry.name ? "is-active" : ""}
+                  aria-pressed={expandedIndustry === industry.name}
+                  onClick={() => setExpandedIndustry((current) =>
+                    current === industry.name ? null : industry.name
+                  )}
                 >
-                  {industry.description}
+                  {industry.name}
+                </button>
+              ))}
+            </div>
+          </aside>
+          <div className="industry-scroll-grid">
+            {industrySolutions.map((industry, index) => (
+              <button
+                className={`industry-card${expandedIndustry === industry.name ? " is-expanded" : ""}`}
+                key={industry.name}
+                type="button"
+                aria-expanded={expandedIndustry === industry.name}
+                aria-controls={`industry-description-${index + 1}`}
+                onClick={() =>
+                  setExpandedIndustry((current) =>
+                    current === industry.name ? null : industry.name
+                  )
+                }
+              >
+                <span className="industry-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span className="industry-card-photo" aria-hidden="true">
+                  <img src={industry.image} alt="" loading="lazy" decoding="async" />
                 </span>
-              </span>
-            </button>
-          ))}
+                <span className="industry-icon" aria-hidden="true"><ServiceIcon type={industry.icon} /></span>
+                <span className="industry-card-copy">
+                  <span className="industry-card-title">{industry.name}</span>
+                  <span className="industry-card-description" id={`industry-description-${index + 1}`}>
+                    {industry.description}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -1991,6 +2217,21 @@ const faqItems = [
 ];
 
 function FrequentlyAskedQuestions() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const faqCategories = ["All", "Services", "Coverage", "Pricing & Quotes", "Documentation", "Operations"];
+  const categoryForFaq = (item) => {
+    const text = `${item.question} ${item.answer}`;
+    if (/coverage|PAN India|locations|map/i.test(text)) return "Coverage";
+    if (/quotation|quote/i.test(text)) return "Pricing & Quotes";
+    if (/documentation|POD|LR|invoice/i.test(text)) return "Documentation";
+    if (/inventory|safety|quality|industry|case study/i.test(text)) return "Operations";
+    return "Services";
+  };
+  const filteredFaqs =
+    activeCategory === "All"
+      ? faqItems
+      : faqItems.filter((item) => categoryForFaq(item) === activeCategory);
+
   return (
     <section className="faq-section section-pad" id="faq" aria-labelledby="faq-title">
       <div className="page-width faq-layout">
@@ -1999,8 +2240,22 @@ function FrequentlyAskedQuestions() {
           <h2 id="faq-title">Frequently Asked Questions</h2>
           <p>Clear answers about REVRUN logistics services and operations.</p>
         </div>
-        <div className="faq-list">
-          {faqItems.map((item, index) => (
+        <div className="faq-filtered-content">
+          <div className="faq-filter-chips" aria-label="Filter frequently asked questions">
+            {faqCategories.map((category) => (
+              <button
+                type="button"
+                key={category}
+                className={activeCategory === category ? "is-active" : ""}
+                aria-pressed={activeCategory === category}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          <div className="faq-list">
+          {filteredFaqs.map((item, index) => (
             <details
               className="faq-item"
               key={item.question}
@@ -2014,6 +2269,7 @@ function FrequentlyAskedQuestions() {
               <p>{item.answer}</p>
             </details>
           ))}
+          </div>
         </div>
       </div>
     </section>
@@ -2035,7 +2291,7 @@ function Contact() {
       `Pickup / delivery location: ${formData.get("location")}`,
       "",
       "Message:",
-      formData.get("message"),
+      formData.get("message") || "No additional details provided.",
     ].join("\n");
     window.location.href =
       `mailto:info@revrunlogistics.com?subject=${encodeURIComponent(subject)}` +
@@ -2057,84 +2313,118 @@ function Contact() {
             <strong>REVRUN LOGISTICS PRIVATE LIMITED</strong>
             <span>Kolkata, West Bengal, India</span>
             <a href="mailto:info@revrunlogistics.com">info@revrunlogistics.com</a>
+            <a
+              className="contact-whatsapp"
+              href="https://wa.me/?text=Hello%20REVRUN%20Logistics%2C%20I%20would%20like%20a%20logistics%20quote."
+              target="_blank"
+              rel="noreferrer"
+            >
+              Chat on WhatsApp <ArrowIcon diagonal />
+            </a>
           </div>
           <span className="contact-watermark" aria-hidden="true">R.</span>
         </div>
         <div className="contact-form-wrap" data-reveal="right">
           <form className="contact-form" onSubmit={handleSubmit}>
-            <div className="form-row">
-              <label>
-                Company name
-                <input
-                  name="company"
-                  autoComplete="organization"
-                  maxLength={160}
-                  required
-                />
-              </label>
-              <label>
-                Contact person
-                <input
-                  name="contactPerson"
-                  autoComplete="name"
-                  maxLength={160}
-                  required
-                />
-              </label>
+            <div className="quote-form-intro">
+              <span>START AN ENQUIRY <span>ABOUT 1 MINUTE</span></span>
+              <p>Fields marked * are required. You can add more detail if you have it.</p>
             </div>
-            <div className="form-row">
+            <fieldset className="quote-form-step">
+              <legend><span>01</span> Your business</legend>
+              <div className="form-row">
+                <label>
+                  Company name *
+                  <input
+                    name="company"
+                    autoComplete="organization"
+                    maxLength={160}
+                    placeholder="Your company"
+                    required
+                  />
+                </label>
+                <label>
+                  Contact person *
+                  <input
+                    name="contactPerson"
+                    autoComplete="name"
+                    maxLength={160}
+                    placeholder="Full name"
+                    required
+                  />
+                </label>
+              </div>
               <label>
-                Email
+                Work email *
                 <input
                   name="email"
                   type="email"
                   autoComplete="email"
                   maxLength={254}
+                  placeholder="name@company.com"
                   required
                 />
               </label>
-              <label>
-                Phone
-                <input
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  maxLength={40}
-                />
-              </label>
-            </div>
-            <div className="form-row">
-              <label>
-                Required service
-                <select name="service" defaultValue="" required>
-                  <option value="" disabled>Select a service</option>
-                  <option value="3PL / 4PL Logistics">3PL / 4PL Logistics</option>
-                  {services.map((service) => (
-                    <option key={service.slug} value={service.title}>
-                      {service.title}
-                    </option>
-                  ))}
-                  <option value="Other / Not sure">Other / Not sure</option>
-                </select>
-              </label>
-              <label>
-                Pickup / delivery location
-                <input
-                  name="location"
-                  placeholder="City, state or route"
-                  maxLength={200}
-                  required
-                />
-              </label>
-            </div>
-            <label>
-              Message
-              <textarea name="message" rows="4" maxLength={3000} required />
-            </label>
-            <button className="button button-navy" type="submit">
+            </fieldset>
+            <fieldset className="quote-form-step">
+              <legend><span>02</span> What do you need moved?</legend>
+              <div className="form-row">
+                <label>
+                  Service needed *
+                  <select name="service" defaultValue="" required>
+                    <option value="" disabled>Select a service</option>
+                    <option value="3PL / 4PL Logistics">3PL / 4PL Logistics</option>
+                    {services.map((service) => (
+                      <option key={service.slug} value={service.title}>
+                        {service.title}
+                      </option>
+                    ))}
+                    <option value="Other / Not sure">Other / Not sure</option>
+                  </select>
+                </label>
+                <label>
+                  Pickup and delivery route *
+                  <input
+                    name="location"
+                    placeholder="e.g. Pune, MH → Ahmedabad, GJ"
+                    maxLength={200}
+                    required
+                  />
+                  <span className="field-hint">A city pair or route is enough to get started.</span>
+                </label>
+              </div>
+            </fieldset>
+            <details className="quote-more-fields">
+              <summary>
+                <span>Add phone or shipment details</span>
+                <span>Optional</span>
+              </summary>
+              <div className="quote-more-content">
+                <label>
+                  Phone number
+                  <input
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    maxLength={40}
+                    placeholder="If you prefer a call back"
+                  />
+                </label>
+                <label>
+                  Extra shipment notes
+                  <textarea
+                    name="message"
+                    rows="3"
+                    maxLength={3000}
+                    placeholder="Material type, approximate volume, frequency, handling needs..."
+                  />
+                </label>
+              </div>
+            </details>
+            <button className="button button-red quote-submit" type="submit">
               Prepare quote request <ArrowIcon />
             </button>
-            <p className="form-note">
+            <p className="form-note" id="quote-email-note">
               Submitting opens your email app with the request addressed to
               info@revrunlogistics.com. Send the email to complete your enquiry.
             </p>
@@ -2177,20 +2467,67 @@ const careerValues = [
   },
 ];
 
-const careerOpenings = [];
 const careersApplicationContact = { email: "info@revrunlogistics.com" };
 
+const careerPathways = [
+  {
+    number: "01",
+    title: "Current Job Openings",
+    description:
+      "Confirmed vacancies will be published here with the role, location, department and application instructions.",
+    action: "Ask about openings",
+    subject: "Current job openings - REVRUN Group",
+  },
+  {
+    number: "02",
+    title: "Internship Opportunities",
+    description:
+      "Students and early-career candidates can contact the Group to enquire about internship opportunities and practical learning exposure.",
+    action: "Enquire about internships",
+    subject: "Internship enquiry - REVRUN Group",
+  },
+  {
+    number: "03",
+    title: "Management Career Opportunities",
+    description:
+      "Professionals interested in management responsibilities and contributing to business growth may share their profile for consideration.",
+    action: "Contact the team",
+    subject: "Management career enquiry - REVRUN Group",
+  },
+];
+
 function Careers() {
+  function handleApplicationEnquiry(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const subject = `Career application enquiry - ${formData.get("interest")}`;
+    const body = [
+      `Name: ${formData.get("name")}`,
+      `Email: ${formData.get("email")}`,
+      `Phone: ${formData.get("phone") || "Not provided"}`,
+      `Area of interest: ${formData.get("interest")}`,
+      `Preferred location: ${formData.get("location") || "Not provided"}`,
+      "",
+      "Message:",
+      formData.get("message") || "Not provided",
+      "",
+      "I will attach my résumé before sending this email.",
+    ].join("\n");
+    window.location.href = `mailto:${careersApplicationContact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
   return (
     <section className="careers-section" id="careers" aria-labelledby="careers-title">
       <div className="careers-hero">
         <div className="page-width careers-hero-layout">
           <div className="careers-hero-copy" data-reveal="left">
-            <span className="eyebrow eyebrow-light">Careers at REVRUN</span>
-            <h1 id="careers-title">Build Your Career. Move India Forward.</h1>
+            <span className="eyebrow eyebrow-light">Careers at REVRUN Group</span>
+            <h1 id="careers-title">Build Your Career. Grow With Us.</h1>
             <p>
-              Join REVRUN and be part of a team connecting businesses, people
-              and supply chains across India.
+              We believe that people are the foundation of every successful business.
+              Revrun Group aims to provide a professional environment where individuals
+              can develop their skills, take ownership of responsibilities and contribute
+              to business growth.
             </p>
             <a className="button button-coral" href="#career-opportunities">
               Explore Opportunities <ArrowIcon />
@@ -2200,8 +2537,8 @@ function Careers() {
             <div className="careers-photo-frame">
               <img
                 className="careers-team-photo"
-                src="/careers/warehouse-team.jpg"
-                alt="Warehouse team members discussing work in high-visibility safety vests"
+                src="/group-media/careers/warehouse-team.jpg"
+                alt="Illustrative photograph of a warehouse team at work"
                 loading="eager"
                 fetchPriority="high"
                 width="1400"
@@ -2210,30 +2547,38 @@ function Careers() {
               <div className="careers-operations-photo">
                 <img
                   src="/infrastructure/warehouse-operations.jpg"
-                  alt="Warehouse storage aisles with cartons arranged on organized racks"
+                  alt="Illustrative warehouse storage and operations"
                   loading="lazy"
                   width="1400"
                   height="933"
                 />
-                <span>Warehouse operations</span>
+                <span>Learning through operations</span>
               </div>
             </div>
             <p className="careers-photo-note">
-              Illustrative stock photography; these images do not depict REVRUN
-              employees or facilities.
+              Illustrative photography; images do not claim to depict REVRUN employees
+              or a specific Group facility.
             </p>
           </div>
         </div>
       </div>
 
       <div className="page-width careers-content">
+        <section className="careers-intro-panel" aria-labelledby="careers-intro-title" data-reveal="up">
+          <span className="eyebrow">Grow with purpose</span>
+          <h2 id="careers-intro-title">A professional environment to learn, contribute and grow.</h2>
+          <p>
+            At Revrun Group, people are encouraged to develop their capabilities,
+            take ownership of their responsibilities and contribute to the progress
+            of the organisation. Our approach is grounded in professional conduct,
+            teamwork and a commitment to doing the work responsibly.
+          </p>
+        </section>
+
         <div className="careers-values-heading" data-reveal="up">
           <span className="eyebrow">Our approach</span>
-          <h3>Why Join REVRUN?</h3>
-          <p>
-            Explore the principles that shape thoughtful, coordinated logistics
-            work.
-          </p>
+          <h3>Why Build Your Career With REVRUN?</h3>
+          <p>Principles that guide the way we work with colleagues, customers and partners.</p>
         </div>
         <div className="careers-values-grid">
           {careerValues.map((value, index) => (
@@ -2243,84 +2588,126 @@ function Careers() {
               data-reveal="up"
               style={{ "--reveal-delay": `${index * 70}ms` }}
             >
-              <span className="careers-value-index" aria-hidden="true">
-                0{index + 1}
-              </span>
+              <span className="careers-value-index" aria-hidden="true">0{index + 1}</span>
               <h4>{value.title}</h4>
               <p>{value.description}</p>
             </article>
           ))}
         </div>
 
-        <div
-          className="careers-openings"
-          id="career-opportunities"
-          aria-labelledby="career-openings-title"
-          data-reveal="up"
-        >
+        <section className="careers-openings" id="career-opportunities" aria-labelledby="career-openings-title" data-reveal="up">
           <div className="careers-openings-heading">
             <div>
-              <span className="eyebrow">Opportunities</span>
-              <h3 id="career-openings-title">Current Openings</h3>
+              <span className="eyebrow">Explore possibilities</span>
+              <h3 id="career-openings-title">Career Opportunities</h3>
             </div>
-            <span className="careers-openings-count">
-              {String(careerOpenings.length).padStart(2, "0")} roles
-            </span>
+            <span className="careers-openings-count">3 pathways</span>
           </div>
-          {careerOpenings.length > 0 ? (
-            <div className="careers-opening-list">
-              {careerOpenings.map((opening) => (
-                <article className="careers-opening-card" key={opening.id}>
-                  <div>
-                    <h4>{opening.title}</h4>
-                    <p>
-                      <span>{opening.location}</span>
-                      <span>{opening.department}</span>
-                    </p>
-                  </div>
-                  {opening.applicationLink && (
-                    <a
-                      className="button button-navy"
-                      href={opening.applicationLink}
-                      target={
-                        opening.applicationLink.startsWith("http")
-                          ? "_blank"
-                          : undefined
-                      }
-                      rel={
-                        opening.applicationLink.startsWith("http")
-                          ? "noreferrer"
-                          : undefined
-                      }
-                    >
-                      Apply Now <ArrowIcon diagonal />
-                    </a>
-                  )}
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="careers-empty-state">
-              <span className="careers-empty-indicator" aria-hidden="true" />
-              <div>
-                <h4>No roles are listed here at the moment.</h4>
-                <p>
-                  Confirmed opportunities will appear here with their title,
-                  location, department and application instructions.
-                </p>
-              </div>
-            </div>
-          )}
-          <p className="careers-application-contact">
-            No current roles are listed. For general career enquiries, email{" "}
-            <a
-              href={`mailto:${careersApplicationContact.email}?subject=${encodeURIComponent("Career enquiry - REVRUN Logistics")}`}
-            >
-              {careersApplicationContact.email}
-            </a>
-            .
+          <p className="careers-pathways-intro">
+            Explore the routes below and contact our team with your profile and area of interest.
           </p>
-        </div>
+          <div className="careers-pathway-grid">
+            {careerPathways.map((pathway) => (
+              <article className="careers-pathway-card" key={pathway.number}>
+                <span className="careers-value-index">{pathway.number}</span>
+                <h4>{pathway.title}</h4>
+                <p>{pathway.description}</p>
+                <a href={`mailto:${careersApplicationContact.email}?subject=${encodeURIComponent(pathway.subject)}`}>
+                  {pathway.action} <ArrowIcon diagonal />
+                </a>
+              </article>
+            ))}
+          </div>
+          <div className="careers-empty-state">
+            <span className="careers-empty-indicator" aria-hidden="true" />
+            <div>
+              <h4>Current openings will be announced here.</h4>
+              <p>
+                No specific vacancies have been supplied for publication at this time.
+                Please contact us for general career enquiries; confirmed roles can be
+                added here with their location, department and application details.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="careers-application" aria-labelledby="careers-application-title" data-reveal="up">
+          <div className="careers-application-copy">
+            <span className="eyebrow eyebrow-light">Apply / share your profile</span>
+            <h3 id="careers-application-title">Take the first step.</h3>
+            <p>
+              Share your details and the area you are interested in. Your email app
+              will open with a prepared enquiry addressed to REVRUN Group.
+            </p>
+            <div className="careers-application-points">
+              <div><strong>01</strong><span>Choose the opportunity that interests you.</span></div>
+              <div><strong>02</strong><span>Tell us about your experience and preferred location.</span></div>
+              <div><strong>03</strong><span>Attach your résumé to the email before sending it.</span></div>
+            </div>
+          </div>
+          <form className="careers-application-form" onSubmit={handleApplicationEnquiry}>
+            <label>
+              Full name *
+              <input name="name" autoComplete="name" required maxLength={120} placeholder="Your full name" />
+            </label>
+            <div className="careers-form-row">
+              <label>
+                Email address *
+                <input name="email" type="email" autoComplete="email" required maxLength={160} placeholder="you@example.com" />
+              </label>
+              <label>
+                Phone number
+                <input name="phone" type="tel" autoComplete="tel" maxLength={30} placeholder="Your contact number" />
+              </label>
+            </div>
+            <label>
+              Area of interest *
+              <select name="interest" required defaultValue="">
+                <option value="" disabled>Select an area</option>
+                <option>Current job openings</option>
+                <option>Internship opportunities</option>
+                <option>Management career opportunities</option>
+                <option>Other career enquiry</option>
+              </select>
+            </label>
+            <label>
+              Preferred location
+              <input name="location" maxLength={120} placeholder="City / State" />
+            </label>
+            <label>
+              Brief introduction
+              <textarea name="message" rows="4" maxLength={2000} placeholder="Tell us briefly about your skills, experience or interests." />
+            </label>
+            <button className="button button-coral careers-submit" type="submit">
+              Prepare Application Email <ArrowIcon />
+            </button>
+            <p className="careers-form-note">
+              This form opens your email app; it does not upload or store applications.
+              Please attach your résumé or CV to the email before sending.
+            </p>
+          </form>
+        </section>
+
+        <section className="careers-life" aria-labelledby="careers-life-title" data-reveal="up">
+          <div className="careers-life-image-wrap">
+            <img src="/group-media/careers/warehouse-team.jpg" alt="Illustrative workplace team photograph" loading="lazy" />
+          </div>
+          <div>
+            <span className="eyebrow">Life at REVRUN Group</span>
+            <h3 id="careers-life-title">People are the foundation of every successful business.</h3>
+            <p>
+              We aim to provide a professional environment where individuals can learn,
+              take responsibility, work with others and contribute to business growth.
+              Opportunities and day-to-day experiences may vary by role and business area.
+            </p>
+            <a className="careers-text-link" href={`mailto:${careersApplicationContact.email}?subject=${encodeURIComponent("Career enquiry - REVRUN Group")}`}>
+              Connect with our team <ArrowIcon diagonal />
+            </a>
+            <p className="careers-photo-note careers-life-note">
+              Illustrative stock photography, not a representation of a confirmed Group event or facility.
+            </p>
+          </div>
+        </section>
       </div>
     </section>
   );
@@ -2328,59 +2715,1156 @@ function Careers() {
 
 function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer group-site-footer">
       <div className="page-width footer-main" data-reveal="up">
         <div className="footer-brand-group">
           <Brand footer />
-          <p>Moving goods. Connecting business.</p>
+          <p>Diverse Businesses. One Vision.</p>
+          <span className="footer-group-description">
+            Building sustainable businesses through operational excellence,
+            strategic partnerships and customer-centric solutions.
+          </span>
+          <div className="footer-contact-group">
+            <span className="footer-contact-label">Contact</span>
+            <strong>REVRUN Group of Companies</strong>
+            <span>Kolkata, West Bengal, India</span>
+            <a className="footer-email" href="mailto:info@revrunlogistics.com">
+              info@revrunlogistics.com
+            </a>
+            <Link className="footer-contact-link" to="/contact">
+              Start a conversation <ArrowIcon diagonal />
+            </Link>
+          </div>
         </div>
         <div className="footer-links">
-          <span>Company</span>
-          <a href="/">Home</a>
-          <a href="/#about">About us</a>
-          <a href="/#clients">Our clients</a>
-          <a href="/careers">Careers</a>
+          <span>REVRUN Group</span>
+          <Link to="/">Home</Link>
+          <Link to="/about">About Us</Link>
+          <Link to="/businesses">Our Companies</Link>
+          <Link to="/leadership">Leadership</Link>
+          <Link to="/careers">Careers</Link>
         </div>
         <div className="footer-links">
-          <span>Services</span>
-          <a href="/#services">Warehousing</a>
-          <a href="/#services">Transportation</a>
-          <a href="/#services">Reverse logistics</a>
-          <a href="/#services">Consultancy</a>
+          <span>Business</span>
+          <Link to="/businesses/verticals">Business Verticals</Link>
+          <Link to="/logistics">Revrun Logistics</Link>
+          <Link to="/presence">Our Presence</Link>
+          <Link to="/sustainability">Sustainability</Link>
+          <Link to="/news-insights">News &amp; Insights</Link>
         </div>
         <div className="footer-links">
-          <span>Resources</span>
-          <a href="/#technology">Technology</a>
-          <a href="/#infrastructure">Infrastructure</a>
-          <a href="/#packaging">Packaging</a>
-          <a href="https://revrun-lr-portal.vercel.app/" target="_blank" rel="noreferrer">Employee login</a>
-          <Link to="/hr-login">HR login</Link>
-          <Link to="/client-login">Client login</Link>
+          <span>Quick links</span>
+          <Link to="/contact">Contact Us</Link>
+          <span className="footer-links-subheading">Portals</span>
+          <a href="https://lr.revrungroup.com/" target="_blank" rel="noreferrer">Employee / Branch Login</a>
+          <Link to="/hr-login">HR Login</Link>
+          <Link to="/client-login">Client Login</Link>
           <span className="footer-links-subheading">Legal</span>
           <Link to="/privacy-policy">Privacy Policy</Link>
           <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
         </div>
-        <div className="footer-contact-group">
-          <span className="footer-contact-label">Contact</span>
-          <strong>REVRUN Logistics Private Limited</strong>
-          <span>Kolkata, West Bengal, India</span>
-          <a className="footer-email" href="mailto:info@revrunlogistics.com">
-            info@revrunlogistics.com
-          </a>
-          <a className="footer-contact-link" href="/#contact">
-            Start a conversation <ArrowIcon diagonal />
-          </a>
-        </div>
       </div>
       <div className="page-width footer-bottom" data-reveal="up" style={{ "--reveal-delay": "80ms" }}>
-        <span>© {new Date().getFullYear()} REVRUN Logistics Private Limited</span>
-        <span>PAN INDIA service coverage · Office &amp; operations: Kolkata, West Bengal</span>
+        <span>© {new Date().getFullYear()} REVRUN Group of Companies</span>
+        <span>Established logistics foundation · India</span>
       </div>
     </footer>
   );
 }
 
+const groupVerticals = [
+  {
+    title: "Logistics & Supply Chain Management",
+    description: "Transportation, warehousing, distribution and connected supply-chain services form the Group's established business foundation.",
+    status: "Established foundation",
+    icon: "warehouse",
+    featured: true,
+  },
+  {
+    title: "Third-Party Logistics (3PL)",
+    description: "Outsourced logistics support covering inventory coordination, fulfilment, material handling and distribution.",
+    status: "Established capability",
+    icon: "truck",
+    featured: true,
+  },
+  {
+    title: "Manufacturing & Industrial Solutions",
+    description: "A future area of exploration focused on product quality, operational efficiency and reliable industrial supply.",
+    status: "Future opportunity",
+    icon: "plant",
+  },
+  {
+    title: "Trading & Distribution",
+    description: "Potential business connecting manufacturers, suppliers and customers through sourcing and distribution networks.",
+    status: "Future opportunity",
+    icon: "boxes",
+  },
+  {
+    title: "Strategic Ventures",
+    description: "Exploring partnerships and new opportunities that can support the Group's long-term growth.",
+    status: "Future opportunity",
+    icon: "network",
+  },
+];
+
+const groupValues = [
+  ["Integrity", "Conducting business with honesty and transparency."],
+  ["Excellence", "Maintaining high standards across every business."],
+  ["Customer Commitment", "Understanding requirements and delivering dependable solutions."],
+  ["Innovation", "Continuously improving processes, technologies and business models."],
+  ["People First", "Creating opportunities for people to learn, grow and succeed."],
+  ["Sustainable Growth", "Building businesses with a long-term perspective."],
+];
+
+const responsibilityPriorities = [
+  ["Employee welfare", "Supporting people and respectful workplaces."],
+  ["Workplace safety", "Promoting safe and responsible working practices."],
+  ["Environmental responsibility", "Considering environmental impact in business decisions."],
+  ["Skill development", "Encouraging learning and professional development."],
+  ["Community development", "Recognising the role of business in local communities."],
+  ["Ethical business", "Maintaining integrity and transparency in business conduct."],
+];
+
+const groupInsights = [
+  {
+    category: "Group perspective",
+    title: "A logistics-led foundation",
+    summary: "Revrun Logistics Private Limited is the Group's confirmed operating company, with activities across transportation, warehousing, 3PL and C&FA operations.",
+    label: "Explore the company",
+    href: "/logistics",
+  },
+  {
+    category: "Business approach",
+    title: "Building connected operations",
+    summary: "Coordinated people, processes and partnerships help businesses manage movement, storage and distribution requirements.",
+    label: "Explore business verticals",
+    href: "/businesses/verticals",
+  },
+  {
+    category: "Looking ahead",
+    title: "Developing opportunities for tomorrow",
+    summary: "Manufacturing, trading and strategic ventures are presented as areas of future exploration—not as existing Group companies.",
+    label: "Discuss a partnership",
+    href: "/contact",
+  },
+];
+
+function GroupHero() {
+  const [activeHeroImage, setActiveHeroImage] = useState(0);
+
+  useEffect(() => {
+    groupHeroImages.forEach(({ src }) => {
+      const image = new window.Image();
+      image.src = src;
+    });
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let rotationTimer;
+    const syncRotation = () => {
+      if (rotationTimer) window.clearInterval(rotationTimer);
+      rotationTimer = undefined;
+      if (!motionPreference.matches) {
+        rotationTimer = window.setInterval(() => {
+          setActiveHeroImage((current) => (current + 1) % groupHeroImages.length);
+        }, 5000);
+      }
+    };
+
+    syncRotation();
+    motionPreference.addEventListener?.("change", syncRotation);
+    return () => {
+      if (rotationTimer) window.clearInterval(rotationTimer);
+      motionPreference.removeEventListener?.("change", syncRotation);
+    };
+  }, []);
+
+  const showPreviousHeroImage = () => {
+    setActiveHeroImage((current) => (current - 1 + groupHeroImages.length) % groupHeroImages.length);
+  };
+  const showNextHeroImage = () => {
+    setActiveHeroImage((current) => (current + 1) % groupHeroImages.length);
+  };
+
+  return (
+    <section className="group-hero" aria-labelledby="group-hero-title">
+      <div className="group-hero-backdrop" aria-hidden="true" />
+      <div className="page-width group-hero-layout">
+        <div className="group-hero-visual" data-reveal="left" aria-label="REVRUN logistics operations photo slideshow">
+          <img
+            key={activeHeroImage}
+            className="group-hero-image"
+            src={groupHeroImages[activeHeroImage].src}
+            alt={groupHeroImages[activeHeroImage].alt}
+            data-fit={groupHeroImages[activeHeroImage].fit}
+            fetchPriority={activeHeroImage === 0 ? "high" : "auto"}
+          />
+          <button
+            className="group-hero-slider-arrow group-hero-slider-arrow--prev"
+            type="button"
+            onClick={showPreviousHeroImage}
+            aria-label="Show previous warehouse photo"
+          >
+            &#8249;
+          </button>
+          <button
+            className="group-hero-slider-arrow group-hero-slider-arrow--next"
+            type="button"
+            onClick={showNextHeroImage}
+            aria-label="Show next warehouse photo"
+          >
+            &#8250;
+          </button>
+          <div className="group-hero-slider-dots" role="group" aria-label="Choose warehouse photo">
+            {groupHeroImages.map((image, index) => (
+              <button
+                key={image.alt}
+                type="button"
+                className={`group-hero-slider-dot${index === activeHeroImage ? " is-active" : ""}`}
+                onClick={() => setActiveHeroImage(index)}
+                aria-label={`Show photo ${index + 1} of ${groupHeroImages.length}`}
+                aria-pressed={index === activeHeroImage}
+              />
+            ))}
+          </div>
+          <span className="group-hero-slider-count" aria-live="polite">
+            {String(activeHeroImage + 1).padStart(2, "0")} / {String(groupHeroImages.length).padStart(2, "0")}
+          </span>
+        </div>
+        <div className="group-hero-copy" data-reveal="right">
+          <span className="eyebrow eyebrow-light">
+            <span className="eyebrow-line" /> REVRUN GROUP OF COMPANIES
+          </span>
+          <h1 id="group-hero-title">
+            Driving Growth.
+            <span>Creating Opportunities.</span>
+            Building the Future.
+          </h1>
+          <p>
+            An emerging Indian business group committed to delivering excellence
+            across industries through innovation, operational expertise and
+            long-term partnerships.
+          </p>
+          <div className="group-hero-actions">
+            <Link className="button button-red" to="/businesses">
+              Explore Our Companies <ArrowIcon />
+            </Link>
+            <div className="group-hero-partnership-row">
+              <Link className="button button-light-outline" to="/contact">
+                Start a Partnership <ArrowIcon />
+              </Link>
+              <div className="group-hero-caption">
+                <span className="group-hero-caption-mark">R</span>
+                <span>Diverse Businesses.<br />One Vision.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GroupCapabilityStrip() {
+  const capabilities = [
+    ["network", "Confirmed group company", "Revrun Logistics Private Limited"],
+    ["truck", "Transportation", "Coordinated movement of goods"],
+    ["warehouse", "Warehousing", "Storage and fulfilment support"],
+    ["boxes", "3PL / 4PL", "Integrated logistics models"],
+  ];
+
+  return (
+    <section className="group-capability-strip" aria-label="REVRUN Group at a glance">
+      <div className="page-width group-capability-grid">
+        {capabilities.map(([icon, title, detail]) => (
+          <article className="group-capability-item" key={title}>
+            <span className="group-capability-icon"><ServiceIcon type={icon} /></span>
+            <div>
+              <h2>{title}</h2>
+              <p>{detail}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function GroupAbout() {
+  return (
+    <section className="group-about-section section-pad" id="about">
+      <div className="page-width group-about-layout">
+        <div className="group-about-brand" data-reveal="left">
+          <span className="eyebrow">About REVRUN Group</span>
+          <h2>Building Businesses.<br /><span>Delivering Excellence.</span></h2>
+          <div className="group-about-statement">
+            <span className="group-about-mark">“</span>
+            <p>We don't just build businesses. We build partnerships, create opportunities and develop solutions that contribute to long-term growth.</p>
+          </div>
+        </div>
+        <div className="group-about-copy" data-reveal="right">
+          <p>
+            Revrun Group is an Indian business group focused on building
+            sustainable businesses through operational excellence, strategic
+            partnerships and customer-centric solutions. With a foundation in
+            logistics and supply chain management, the Group is pursuing
+            opportunities across multiple business sectors, including
+            transportation, warehousing, third-party logistics and manufacturing.
+          </p>
+          <p>
+            Our approach combines industry knowledge, professional management
+            and a commitment to delivering measurable value to customers and
+            business partners. At Revrun Group, we believe long-term success is
+            built on trust, performance, innovation and strong relationships.
+          </p>
+          <Link className="text-link" to="/businesses">Discover our company <ArrowIcon /></Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GroupCompanies() {
+  return (
+    <section className="group-companies-section section-pad" id="our-companies">
+      <div className="page-width">
+        <div className="group-section-heading" data-reveal="up">
+          <div>
+            <span className="eyebrow">Our companies</span>
+            <h2>Our Companies.<br /><span>One Shared Vision.</span></h2>
+          </div>
+          <p>
+            Each company within Revrun Group is intended to operate with a
+            commitment to quality, reliability and sustainable growth.
+          </p>
+        </div>
+        <article className="group-company-feature" data-reveal="up">
+          <div className="group-company-feature-visual">
+            <div className="group-company-feature-logo">R</div>
+            <span>CONFIRMED GROUP COMPANY</span>
+          </div>
+          <div className="group-company-feature-content">
+            <span className="group-company-sector">LOGISTICS &amp; SUPPLY CHAIN</span>
+            <h3>Revrun Logistics Private Limited</h3>
+            <p>
+              Transportation, warehousing, third-party logistics (3PL) and
+              C&amp;FA operations—supporting customers with coordinated
+              movement, storage and supply-chain services.
+            </p>
+            <div className="group-company-tags">
+              <span>Transportation</span><span>Warehousing</span><span>3PL / 4PL</span><span>C&amp;FA</span>
+            </div>
+            <Link className="button button-navy" to="/logistics">
+              Explore Company Profile <ArrowIcon />
+            </Link>
+          </div>
+        </article>
+        <p className="group-company-note">
+          Only confirmed operating companies are presented as active Group
+          businesses.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function BusinessVerticals() {
+  return (
+    <section className="group-verticals-section section-pad" id="business-verticals">
+      <div className="page-width">
+        <div className="group-section-heading" data-reveal="up">
+          <div>
+            <span className="eyebrow">Business verticals</span>
+            <h2>Diversified Expertise.<br /><span>Integrated Strength.</span></h2>
+          </div>
+          <p>
+            The Group's established logistics foundation supports its ambition
+            to explore complementary opportunities over time.
+          </p>
+        </div>
+        <div className="group-vertical-grid">
+          {groupVerticals.map((item, index) => (
+            <article className={`group-vertical-card${item.featured ? " is-established" : ""}`} key={item.title} data-reveal="up" style={{ "--reveal-delay": `${index * 65}ms` }}>
+              <div className="group-vertical-card-top">
+                <span className="group-vertical-icon"><ServiceIcon type={item.icon} /></span>
+                <span className="group-vertical-index">0{index + 1}</span>
+              </div>
+              <span className={`group-vertical-status${item.featured ? " status-established" : ""}`}>{item.status}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+              {item.featured && <Link to={item.title.startsWith("Third") ? "/contact" : "/logistics"} className="text-link">Explore capability <ArrowIcon /></Link>}
+            </article>
+          ))}
+        </div>
+        <p className="group-vertical-disclaimer">
+          Manufacturing, trading and strategic ventures are shown as future
+          opportunities under exploration, not as currently operating Group companies.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function GroupStrength() {
+  const strengths = [
+    ["Operational foundation", "Built on logistics and supply-chain management."],
+    ["Connected capabilities", "Transportation, warehousing, 3PL and C&FA operations."],
+    ["Professional approach", "Industry knowledge, coordinated execution and customer focus."],
+    ["Long-term partnerships", "Trust, reliability and shared objectives guide our approach."],
+  ];
+  return (
+    <section className="group-strength-section section-pad">
+      <div className="page-width group-strength-layout">
+        <div className="group-strength-intro" data-reveal="left">
+          <span className="eyebrow eyebrow-light">Group strength</span>
+          <h2>Strong Foundations.<br /><span>Greater Ambitions.</span></h2>
+          <p>
+            Revrun Group is building from an established logistics and supply-chain
+            foundation while developing a long-term vision for responsible growth.
+          </p>
+        </div>
+        <div className="group-strength-list">
+          {strengths.map(([title, description]) => (
+            <article className="group-strength-item" key={title} data-reveal="right">
+              <div><h3>{title}</h3><p>{description}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function VisionMissionValues() {
+  return (
+    <section className="group-purpose-section section-pad" id="vision">
+      <div className="page-width">
+        <div className="group-section-heading" data-reveal="up">
+          <div><span className="eyebrow">Our direction</span><h2>Purpose That Moves<br /><span>Us Forward.</span></h2></div>
+          <p>Our vision, mission and values shape how we build businesses and relationships for the long term.</p>
+        </div>
+        <div className="group-direction-system">
+          <div className="group-purpose-grid">
+            <article className="group-purpose-card group-purpose-vision" data-reveal="up">
+              <span>OUR VISION</span>
+              <h3>To become a respected and diversified Indian business group, recognized for operational excellence, innovation and sustainable growth across industries.</h3>
+            </article>
+            <article className="group-purpose-card group-purpose-mission" data-reveal="up" style={{ "--reveal-delay": "90ms" }}>
+              <span>OUR MISSION</span>
+              <h3>To build successful businesses that deliver value to customers, create opportunities for employees and partners, and contribute positively to economic development.</h3>
+            </article>
+          </div>
+          <div className="group-values-grid">
+            {groupValues.map(([title, description], index) => (
+              <article className="group-value-card" key={title} data-reveal="up" style={{ "--reveal-delay": `${index * 45}ms` }}>
+                <span>0{index + 1}</span><h4>{title}</h4><p>{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Leadership() {
+  const leadershipPrinciples = [
+    ["Entrepreneurial approach", "Recognising opportunities and taking a long-term view of business development."],
+    ["Professional management", "Building strong organisations, developing teams and maintaining clear responsibilities."],
+    ["Responsible growth", "Creating value through strategic expansion, trusted partnerships and operational discipline."],
+  ];
+  return (
+    <section className="group-leadership-section section-pad" id="leadership">
+      <div className="page-width group-leadership-layout">
+        <div className="group-leadership-heading" data-reveal="left">
+          <span className="eyebrow eyebrow-light">Leadership</span>
+          <h2>Leadership That<br /><span>Drives Progress.</span></h2>
+          <p>
+            Revrun Group is guided by an entrepreneurial approach, industry
+            experience and a commitment to responsible business development.
+          </p>
+        </div>
+        <div className="group-leadership-content" data-reveal="right">
+          <p className="group-leadership-lead">
+            Our leadership focuses on building strong organisations, developing
+            professional teams and creating long-term value through strategic expansion.
+          </p>
+          <div className="group-leadership-grid">
+            {leadershipPrinciples.map(([title, description], index) => (
+              <article className="group-leadership-principle" key={title}>
+                <span>0{index + 1}</span>
+                <div><h3>{title}</h3><p>{description}</p></div>
+              </article>
+            ))}
+          </div>
+          <p className="group-leadership-profile-note">
+            Named profiles will be added when approved leadership details are available.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GroupPresence() {
+  const [hoveredLocation, setHoveredLocation] = useState(null);
+  const [focusedLocation, setFocusedLocation] = useState(null);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const activeLocation = focusedLocation || hoveredLocation || selectedLocation;
+
+  return (
+    <section className="group-presence-section section-pad" id="our-presence">
+      <div className="page-width group-presence-layout">
+        <div className="group-presence-copy" data-reveal="left">
+          <span className="eyebrow">Our presence</span>
+          <h2>Expanding Our Reach.<br /><span>Strengthening Our Network.</span></h2>
+          <p>
+            Revrun Logistics supports the Group's operating foundation with
+            logistics coordination across multiple Indian states. Our wider
+            network is developed through operating locations and logistics partners.
+          </p>
+          <div className="group-city-list">
+            {coverageLocations.map((location) => (
+              <button
+                type="button"
+                key={location.id}
+                className={`group-city-chip${activeLocation === location.id ? " is-active" : ""}`}
+                aria-pressed={selectedLocation === location.id}
+                onMouseEnter={() => setHoveredLocation(location.id)}
+                onMouseLeave={() => setHoveredLocation(null)}
+                onFocus={() => setFocusedLocation(location.id)}
+                onBlur={() => setFocusedLocation(null)}
+                onClick={() => setSelectedLocation(
+                  selectedLocation === location.id ? null : location.id,
+                )}
+              >
+                {location.city}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="group-presence-map-wrap" data-reveal="right">
+          <div className="group-map-controls">
+            <span>Approximate city locations</span>
+          </div>
+          <div className="group-presence-map" role="group" aria-label="Illustrative map of India with approximate network city markers">
+            <img src="/maps/india-states.svg" alt="Illustrative map of Indian state boundaries" loading="lazy" width={coverageMapProjection.width} height={coverageMapProjection.height} />
+            {coverageLocations.map((location, index) => {
+              const position = projectCoverageLocation(location);
+              return (
+                <button
+                  type="button"
+                  key={location.id}
+                  className={`group-map-marker${activeLocation === location.id ? " is-active" : ""}`}
+                  style={{ left: `${(position.x / coverageMapProjection.width) * 100}%`, top: `${(position.y / coverageMapProjection.height) * 100}%`, "--marker-delay": `${index * 120}ms` }}
+                  aria-label={location.city}
+                  aria-pressed={selectedLocation === location.id}
+                  onMouseEnter={() => setHoveredLocation(location.id)}
+                  onMouseLeave={() => setHoveredLocation(null)}
+                  onFocus={() => setFocusedLocation(location.id)}
+                  onBlur={() => setFocusedLocation(null)}
+                  onClick={() => setSelectedLocation(
+                    selectedLocation === location.id ? null : location.id,
+                  )}
+                >
+                  <span className="group-map-pulse" />
+                  <span className={`group-map-tooltip is-${location.tooltipSide}`} aria-hidden="true">
+                    {location.city}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="group-map-note">
+            Markers show approximate city coordinates and do not represent confirmed
+            office, warehouse or facility addresses.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PartnerWithRevrun() {
+  const benefits = [
+    "Industry knowledge and operational understanding",
+    "Customer-focused business solutions",
+    "Professional management and execution",
+    "Long-term commercial relationships",
+    "Flexible and scalable business models",
+    "Continuous improvement and innovation",
+  ];
+  return (
+    <section className="group-partner-section section-pad">
+      <div className="page-width group-partner-layout">
+        <div className="group-partner-heading" data-reveal="up">
+          <span className="eyebrow eyebrow-light">Why partner with Revrun Group?</span>
+          <h2>Your Growth.<br /><span>Our Commitment.</span></h2>
+          <p>Successful partnerships are built on trust, reliability and shared objectives.</p>
+        </div>
+        <div className="group-partner-list" data-reveal="up">
+          {benefits.map((benefit) => <div key={benefit}><span className="group-partner-marker" aria-hidden="true" /><p>{benefit}</p></div>)}
+        </div>
+        <Link to="/contact" className="button button-red group-partner-cta">Become Our Business Partner <ArrowIcon /></Link>
+      </div>
+    </section>
+  );
+}
+
+function moveServiceCarousel(track, direction) {
+  const firstCard = track?.querySelector(".service-offering-card");
+  if (!track || !firstCard) return;
+
+  const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+  const step = firstCard.getBoundingClientRect().width + gap;
+  const maxScrollLeft = track.scrollWidth - track.clientWidth;
+  if (maxScrollLeft <= 1) return;
+
+  const atStart = track.scrollLeft <= 1;
+  const atEnd = track.scrollLeft >= maxScrollLeft - 1;
+  const target =
+    direction > 0
+      ? atEnd
+        ? 0
+        : Math.min(track.scrollLeft + step, maxScrollLeft)
+      : atStart
+        ? maxScrollLeft
+        : Math.max(track.scrollLeft - step, 0);
+
+  track.scrollTo({ left: target, behavior: "smooth" });
+}
+
+function Sustainability() {
+  const responsibilityIcons = [
+    "network",
+    "shield",
+    "map",
+    "support",
+    "partnership",
+    "consulting",
+  ];
+
+  return (
+    <section className="group-sustainability-section section-pad" id="sustainability">
+      <div className="page-width">
+        <div className="group-section-heading" data-reveal="up">
+          <div><span className="eyebrow">Sustainability &amp; responsibility</span><h2>Growing Responsibly.<br /><span>Creating Positive Impact.</span></h2></div>
+          <p>
+            Responsible business development calls for care for people, safe
+            workplaces, ethical practices and a long-term view of growth.
+          </p>
+        </div>
+        <div className="group-responsibility-grid">
+          {responsibilityPriorities.map(([title, description], index) => (
+            <article key={title} className="group-responsibility-card" data-reveal="up" style={{ "--reveal-delay": `${index * 50}ms` }}>
+              <span className="group-responsibility-icon"><ServiceIcon type={responsibilityIcons[index]} /></span>
+              <h3>{title}</h3><p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <p className="group-sustainability-note">These are Group responsibility priorities. Specific programmes and outcomes will be shared when confirmed and approved for publication.</p>
+      </div>
+    </section>
+  );
+}
+
+function GroupCareersTeaser() {
+  return (
+    <section className="group-careers-teaser">
+      <div className="page-width group-careers-layout" data-reveal="up">
+        <div className="group-careers-copy">
+          <div>
+            <span className="eyebrow eyebrow-light">Careers at REVRUN</span>
+            <h2>Build Your Career.<br /><span>Grow With Us.</span></h2>
+            <p>People are the foundation of every successful business. Explore our approach and current opportunities.</p>
+          </div>
+          <Link to="/careers" className="button button-light-outline">Explore Careers <ArrowIcon /></Link>
+        </div>
+        <div className="group-careers-image">
+          <img
+            src="/group-media/careers/warehouse-team.jpg"
+            alt="Illustrative workplace team photograph"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GroupNews() {
+  return (
+    <section className="group-news-section section-pad" id="news">
+      <div className="page-width">
+        <div className="group-section-heading" data-reveal="up">
+          <div><span className="eyebrow">News &amp; insights</span><h2>Latest From<br /><span>REVRUN Group.</span></h2></div>
+          <p>Business perspectives and Group updates, with announcements published when details are confirmed.</p>
+        </div>
+        <div className="group-news-grid">
+          {groupInsights.map((item, index) => (
+            <article className="group-news-card" key={item.title} data-reveal="up" style={{ "--reveal-delay": `${index * 65}ms` }}>
+              <span className="group-news-category">{item.category}</span>
+              <span className="group-news-number">0{index + 1}</span>
+              <h3>{item.title}</h3><p>{item.summary}</p>
+              <Link to={item.href}>{item.label} <ArrowIcon /></Link>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GroupContact() {
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submissionState, setSubmissionState] = useState("idle");
+  const [submissionMessage, setSubmissionMessage] = useState("");
+  const contactEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim();
+
+  function getFieldError(field) {
+    if (field.validity.valueMissing) return "This field is required.";
+    if (field.validity.typeMismatch) return "Enter a valid email address.";
+    return "";
+  }
+
+  function handleFieldBlur(event) {
+    const { name } = event.target;
+    const error = getFieldError(event.target);
+    setFieldErrors((current) => ({ ...current, [name]: error }));
+  }
+
+  function handleFieldChange(event) {
+    const { name } = event.target;
+    const error = getFieldError(event.target);
+    setFieldErrors((current) => ({ ...current, [name]: error }));
+    if (submissionState !== "idle") {
+      setSubmissionState("idle");
+      setSubmissionMessage("");
+    }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = Array.from(form.querySelectorAll("input, select, textarea"));
+    const errors = {};
+    fields.forEach((field) => {
+      errors[field.name] = getFieldError(field);
+    });
+    setFieldErrors(errors);
+
+    if (Object.values(errors).some(Boolean)) {
+      setSubmissionState("error");
+      setSubmissionMessage("Please review the highlighted fields.");
+      form.querySelector(":invalid")?.focus();
+      return;
+    }
+
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+    const subject = `${payload.category} - REVRUN Group enquiry`;
+    const body = [
+      `Enquiry type: ${payload.category}`,
+      `Company: ${payload.company || "Not provided"}`,
+      `Contact person: ${payload.contactPerson}`,
+      `Email: ${payload.email}`,
+      `Phone: ${payload.phone || "Not provided"}`,
+      "",
+      "Message:",
+      payload.message,
+    ].join("\n");
+    if (!contactEndpoint) {
+      window.location.href = `mailto:info@revrunlogistics.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setSubmissionState("success");
+      setSubmissionMessage("Your email draft is ready. Review and send it from your email application.");
+      return;
+    }
+
+    setSubmissionState("loading");
+    setSubmissionMessage("");
+    try {
+      const response = await fetch(contactEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        throw new Error(`Contact endpoint returned ${response.status}.`);
+      }
+
+      setSubmissionState("success");
+      setSubmissionMessage("Thank you. Your enquiry has been submitted.");
+      form.reset();
+      setFieldErrors({});
+    } catch (error) {
+      console.error("REVRUN Group contact submission failed.", error);
+      setSubmissionState("error");
+      setSubmissionMessage(
+        "We couldn't submit your enquiry. Please try again or email info@revrunlogistics.com.",
+      );
+    }
+  }
+  return (
+    <section className="group-contact-section section-pad" id="contact">
+      <div className="page-width group-contact-layout">
+        <div className="group-contact-copy" data-reveal="left">
+          <span className="eyebrow">Contact Revrun Group</span>
+          <h2>Let's Build<br /><span>Opportunities Together.</span></h2>
+          <p>For business enquiries, partnerships, vendor proposals and career enquiries, connect with our team.</p>
+          <div className="group-contact-details">
+            <span>BUSINESS ENQUIRIES</span>
+            <a href="mailto:info@revrunlogistics.com">info@revrunlogistics.com</a>
+            <a className="group-contact-whatsapp" href={groupWhatsAppUrl} target="_blank" rel="noreferrer">
+              <WhatsAppIcon /> Chat on WhatsApp
+            </a>
+            <span className="group-contact-location">Kolkata, West Bengal, India</span>
+          </div>
+        </div>
+        <form className="group-contact-form" onSubmit={handleSubmit} data-reveal="right" noValidate>
+          <div className="group-contact-form-heading"><span>START A CONVERSATION</span><h3>How can we work together?</h3></div>
+          <label htmlFor="group-contact-category">Enquiry category *
+            <select id="group-contact-category" name="category" defaultValue="Business Enquiry" required aria-invalid={Boolean(fieldErrors.category)} aria-describedby={fieldErrors.category ? "group-contact-category-error" : undefined} onBlur={handleFieldBlur} onChange={handleFieldChange}>
+              <option>Business Enquiry</option><option>Partnership Proposal</option><option>Vendor Registration</option><option>Career Opportunity</option><option>General Enquiry</option>
+            </select>
+            {fieldErrors.category && <span className="group-form-error" id="group-contact-category-error">{fieldErrors.category}</span>}
+          </label>
+          <div className="group-contact-form-row">
+            <label htmlFor="group-contact-company">Company name (optional)<input id="group-contact-company" name="company" maxLength={160} autoComplete="organization" onBlur={handleFieldBlur} onChange={handleFieldChange} /></label>
+            <label htmlFor="group-contact-person">Contact person *
+              <input id="group-contact-person" name="contactPerson" maxLength={160} autoComplete="name" required aria-invalid={Boolean(fieldErrors.contactPerson)} aria-describedby={fieldErrors.contactPerson ? "group-contact-person-error" : undefined} onBlur={handleFieldBlur} onChange={handleFieldChange} />
+              {fieldErrors.contactPerson && <span className="group-form-error" id="group-contact-person-error">{fieldErrors.contactPerson}</span>}
+            </label>
+          </div>
+          <div className="group-contact-form-row">
+            <label htmlFor="group-contact-email">Email address *
+              <input id="group-contact-email" name="email" type="email" maxLength={254} autoComplete="email" required aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "group-contact-email-error" : undefined} onBlur={handleFieldBlur} onChange={handleFieldChange} />
+              {fieldErrors.email && <span className="group-form-error" id="group-contact-email-error">{fieldErrors.email}</span>}
+            </label>
+            <label htmlFor="group-contact-phone">Phone (optional)<input id="group-contact-phone" name="phone" type="tel" maxLength={40} autoComplete="tel" onBlur={handleFieldBlur} onChange={handleFieldChange} /></label>
+          </div>
+          <label htmlFor="group-contact-message">Your message *
+            <textarea id="group-contact-message" name="message" rows="4" maxLength={3000} required aria-invalid={Boolean(fieldErrors.message)} aria-describedby={fieldErrors.message ? "group-contact-message-error" : undefined} onBlur={handleFieldBlur} onChange={handleFieldChange} />
+            {fieldErrors.message && <span className="group-form-error" id="group-contact-message-error">{fieldErrors.message}</span>}
+          </label>
+          <button className="button button-navy" type="submit" disabled={submissionState === "loading"}>
+            {submissionState === "loading" ? "Sending enquiry..." : contactEndpoint ? "Send enquiry" : "Prepare enquiry email"} <ArrowIcon />
+          </button>
+          {submissionMessage && (
+            <p className={`group-contact-feedback is-${submissionState}`} role={submissionState === "error" ? "alert" : "status"} aria-live="polite">
+              {submissionMessage}
+            </p>
+          )}
+          <p className="group-contact-note">
+            {contactEndpoint
+              ? "Your enquiry will be sent to the configured contact endpoint."
+              : "This form opens a draft in your email application addressed to info@revrunlogistics.com. It does not send or store your enquiry automatically."}
+          </p>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+const transportErpFeatures = [
+  {
+    number: "01",
+    title: "Bookings & LR management",
+    description: "Plan customer bookings, generate LR / bilty records and keep shipment information organised.",
+    icon: "inventory",
+  },
+  {
+    number: "02",
+    title: "Dispatch & trip operations",
+    description: "Coordinate dispatches, vehicle allocation, trip progress and proof-of-delivery follow-up.",
+    icon: "route",
+  },
+  {
+    number: "03",
+    title: "Fleet & vehicle records",
+    description: "Keep vehicle details, running costs, service schedules and document-expiry information together.",
+    icon: "truck",
+  },
+  {
+    number: "04",
+    title: "Driver & team management",
+    description: "Organise driver information, advances and operational responsibilities with role-based access in mind.",
+    icon: "network",
+  },
+  {
+    number: "05",
+    title: "Billing & business reports",
+    description: "Bring freight billing, customer balances, expenses and operating reports into a more connected workflow.",
+    icon: "consulting",
+  },
+  {
+    number: "06",
+    title: "Branch-wise control",
+    description: "Support transport businesses with company, branch and user-level access arrangements.",
+    icon: "shield",
+  },
+];
+
+const transportErpMailto =
+  "mailto:info@revrunlogistics.com?subject=" +
+  encodeURIComponent("REVRUN Transport ERP - Demo / Quotation Enquiry") +
+  "&body=" +
+  encodeURIComponent(
+    "Hello REVRUN Team,\n\nI would like to know more about your Transport ERP software and request a product discussion / quotation.\n\nCompany name:\nContact person:\nPhone:\nNumber of vehicles / branches:\nRequirements:\n\nThank you."
+  );
+
+function TransportERPTeaser() {
+  return (
+    <section className="transport-erp-teaser section-pad" aria-labelledby="transport-erp-teaser-title">
+      <div className="page-width transport-erp-teaser-layout">
+        <div className="transport-erp-teaser-copy" data-reveal="left">
+          <span className="eyebrow">A REVRUN technology initiative</span>
+          <h2 id="transport-erp-teaser-title">Transport operations.<br /><span>One connected ERP.</span></h2>
+          <p>
+            We are developing our own Transport ERP software to help transport
+            businesses bring bookings, LR records, dispatch, fleet activity and
+            business reporting into one organised workspace.
+          </p>
+          <div className="transport-erp-tags">
+            <span>Transport ERP</span><span>Fleet operations</span><span>Branch-wise workflows</span>
+          </div>
+          <div className="transport-erp-actions">
+            <Link className="button button-red" to="/transport-erp">Explore Transport ERP <ArrowIcon /></Link>
+            <a className="transport-erp-secondary-link" href={transportErpMailto}>Request a demo / quotation <ArrowIcon /></a>
+          </div>
+          <p className="transport-erp-development-note">Product in development. Final features, integrations and availability will be confirmed as the platform progresses.</p>
+        </div>
+        <div className="transport-erp-teaser-panel" data-reveal="right">
+          <div className="transport-erp-panel-top">
+            <div><span className="transport-erp-panel-kicker">REVRUN WORKSPACE</span><strong>Transport operations overview</strong></div>
+            <span className="transport-erp-status">IN DEVELOPMENT</span>
+          </div>
+          <div className="transport-erp-panel-metrics">
+            <div><span>Bookings</span><strong>01</strong><small>Order workflow</small></div>
+            <div><span>Dispatch</span><strong>02</strong><small>Trip coordination</small></div>
+            <div><span>Fleet</span><strong>03</strong><small>Vehicle records</small></div>
+          </div>
+          <div className="transport-erp-panel-list">
+            {[
+              ["LR & shipment records", "Document workflow"],
+              ["Vehicle & driver records", "Fleet operations"],
+              ["Billing & MIS reports", "Business visibility"],
+            ].map(([title, subtitle]) => (
+              <div key={title}><span className="transport-erp-check">✓</span><span><strong>{title}</strong><small>{subtitle}</small></span><span className="transport-erp-panel-arrow">↗</span></div>
+            ))}
+          </div>
+          <span className="transport-erp-panel-footnote">Illustrative product direction — not a live software dashboard.</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GroupStandalonePage({ eyebrow, title, description, children }) {
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = `${title} | REVRUN Group of Companies`;
+    window.scrollTo(0, 0);
+    return () => { document.title = previousTitle; };
+  }, [title]);
+
+  return (
+    <>
+      <Header />
+      <main className="group-subpage">
+        <section className="group-subpage-hero">
+          <div className="page-width">
+            <div className="group-subpage-breadcrumb"><Link to="/">Home</Link><span>/</span><span>{title}</span></div>
+            <div className="group-subpage-hero-copy">
+              <span className="eyebrow eyebrow-light">{eyebrow}</span>
+              <h1>{title}</h1>
+              <p>{description}</p>
+            </div>
+          </div>
+        </section>
+        {children}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function AboutGroupPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Who we are"
+      title="Building Businesses. Delivering Excellence."
+      description="Get to know the REVRUN Group, our operating foundation, values and long-term approach to building dependable businesses."
+    >
+      <GroupAbout />
+      <GroupStrength />
+      <VisionMissionValues />
+    </GroupStandalonePage>
+  );
+}
+
+function LeadershipPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Company"
+      title="Leadership That Drives Progress."
+      description="Our approach to leadership is grounded in responsibility, professional management, long-term thinking and strong partnerships."
+    >
+      <Leadership />
+    </GroupStandalonePage>
+  );
+}
+
+function PresencePage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Our network"
+      title="Expanding Our Reach. Strengthening Our Network."
+      description="Explore the cities associated with our wider logistics coordination network. Map markers are approximate and are not confirmed facility addresses."
+    >
+      <GroupPresence />
+      <GroupStrength />
+    </GroupStandalonePage>
+  );
+}
+
+function SustainabilityPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Responsible growth"
+      title="Growing Responsibly. Creating Positive Impact."
+      description="Our responsibility priorities guide how we think about people, safe operations, ethical conduct and sustainable business development."
+    >
+      <Sustainability />
+    </GroupStandalonePage>
+  );
+}
+
+function BusinessesPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Our businesses"
+      title="Connected Capabilities. One Group Vision."
+      description="Explore REVRUN's confirmed logistics foundation and the complementary business opportunities being developed for the future."
+    >
+      <GroupCompanies />
+      <BusinessVerticals />
+      <TransportERPTeaser />
+    </GroupStandalonePage>
+  );
+}
+
+function BusinessVerticalsPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Business verticals"
+      title="Diversified Expertise. Integrated Strength."
+      description="Our established logistics foundation connects transportation, warehousing and supply-chain services, while we continue to explore new opportunities."
+    >
+      <BusinessVerticals />
+      <TransportERPTeaser />
+    </GroupStandalonePage>
+  );
+}
+
+function NewsInsightsPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="News & insights"
+      title="Ideas, Updates and Business Perspectives."
+      description="Read about the REVRUN Group's operating foundation, business approach and future areas of exploration."
+    >
+      <GroupNews />
+    </GroupStandalonePage>
+  );
+}
+
+function ContactPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="Get in touch"
+      title="Let's Build the Next Opportunity Together."
+      description="Tell us about your logistics, technology, partnership or business requirement. Our team can review the details and respond by email."
+    >
+      <GroupContact />
+    </GroupStandalonePage>
+  );
+}
+
+function TransportERPPage() {
+  return (
+    <GroupStandalonePage
+      eyebrow="REVRUN Transport ERP software · Product in development"
+      title="Transport ERP Software for Growing Businesses."
+      description="REVRUN is developing its own Transport ERP software to connect day-to-day transport operations with fleet, documentation and business visibility."
+    >
+      <section className="transport-erp-page-section section-pad">
+        <div className="page-width">
+          <div className="transport-erp-page-intro">
+            <div>
+              <span className="eyebrow">Designed around transport operations</span>
+              <h2>From booking to delivery.<br /><span>From fleet to finance.</span></h2>
+            </div>
+            <p>
+              Transport businesses often coordinate work across registers,
+              spreadsheets, calls and separate tools. Our product direction is
+              to bring essential workflows into one structured platform, with
+              access shaped around each business and its branches.
+            </p>
+          </div>
+          <div className="transport-erp-feature-grid">
+            {transportErpFeatures.map((feature) => (
+              <article className="transport-erp-feature-card" key={feature.number}>
+                <div className="transport-erp-feature-top"><span className="transport-erp-feature-icon"><ServiceIcon type={feature.icon} /></span><span>{feature.number}</span></div>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+                <small>Planned capability</small>
+              </article>
+            ))}
+          </div>
+          <div className="transport-erp-page-cta">
+            <div>
+              <span className="eyebrow eyebrow-light">For transporters, fleet owners and logistics teams</span>
+              <h2>Discuss your requirements.<br /><span>Shape the right solution.</span></h2>
+              <p>Share your vehicle count, branch structure and key workflows. We can discuss the proposed scope and prepare a quotation based on your requirements.</p>
+            </div>
+            <div className="transport-erp-page-cta-actions">
+              <a className="button button-red" href={transportErpMailto}>Request a demo / quotation <ArrowIcon /></a>
+              <Link className="button button-light-outline" to="/contact">Contact REVRUN <ArrowIcon /></Link>
+            </div>
+          </div>
+          <p className="transport-erp-product-disclaimer">Important: REVRUN Transport ERP is currently in development. The capabilities shown here describe the product direction and planned modules; they should not be treated as confirmation that every feature or third-party integration is already available.</p>
+        </div>
+      </section>
+    </GroupStandalonePage>
+  );
+}
+
 function HomePage() {
+  return (
+    <>
+      <Header />
+      <main className="group-home">
+        <GroupHero />
+        <GroupCapabilityStrip />
+        <GroupCompanies />
+        <BusinessVerticals />
+        <TransportERPTeaser />
+        <GroupStrength />
+        <GroupPresence />
+        <PartnerWithRevrun />
+        <GroupAbout />
+        <VisionMissionValues />
+        <Leadership />
+        <Sustainability />
+        <GroupNews />
+        <GroupCareersTeaser />
+        <GroupContact />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function LogisticsHomePage() {
   return (
     <>
       <Header />
@@ -2412,12 +3896,12 @@ const privacyPolicyPage = {
   title: "Privacy Policy",
   eyebrow: "Website privacy notice",
   introduction:
-    "This draft explains what information the REVRUN Logistics portfolio website handles when you contact us or request a logistics quote.",
+    "This draft explains what information the REVRUN Group of Companies website handles when you contact the Group or its confirmed operating company, Revrun Logistics Private Limited.",
   sections: [
     {
       title: "Scope and contact",
       paragraphs: [
-        "This notice applies to the public REVRUN Logistics portfolio website only. The site identifies REVRUN Logistics Private Limited and lists Kolkata, West Bengal, India as its office and operational location. Confirm the full legal entity details, registered postal address and appropriate privacy contact before publishing a final policy.",
+        "This notice applies to the public REVRUN Group of Companies website. The currently confirmed operating company featured on the website is Revrun Logistics Private Limited. The website lists Kolkata, West Bengal, India as its contact location. Confirm the full legal entity details, registered postal address and appropriate privacy contact before publishing a final policy.",
         "For a business enquiry, the website currently lists info@revrunlogistics.com. A dedicated privacy or grievance contact has not been supplied.",
       ],
     },
@@ -2467,12 +3951,12 @@ const termsAndConditionsPage = {
   title: "Terms & Conditions",
   eyebrow: "Website terms",
   introduction:
-    "These draft terms describe basic use of the REVRUN Logistics portfolio website. Company-specific legal details require review before these terms are treated as final.",
+    "These draft terms describe basic use of the REVRUN Group of Companies website. Company-specific legal details require review before these terms are treated as final.",
   sections: [
     {
       title: "Website information",
       paragraphs: [
-        "This website provides general information about REVRUN Logistics and its logistics and supply-chain services. Descriptions are informational; actual service availability, locations, scope and operating arrangements depend on the requirements discussed with the customer and any applicable written agreement.",
+        "This website provides general information about REVRUN Group of Companies and its currently confirmed operating company, Revrun Logistics Private Limited, including its logistics and supply-chain services. Descriptions are informational; actual service availability, locations, scope and operating arrangements depend on the requirements discussed with the customer and any applicable written agreement.",
         "Please contact REVRUN to confirm current service details rather than relying on a page as a guaranteed commitment.",
       ],
     },
@@ -2517,7 +4001,7 @@ const termsAndConditionsPage = {
 function LegalPage({ page }) {
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${page.title} | REVRUN Logistics`;
+    document.title = `${page.title} | REVRUN Group of Companies`;
     return () => {
       document.title = previousTitle;
     };
@@ -2607,12 +4091,59 @@ function NotFound() {
   );
 }
 
+function WhatsAppIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M17.47 14.38c-.29-.15-1.74-.86-2.01-.96-.26-.1-.45-.15-.65.15-.19.3-.74.96-.91 1.16-.17.19-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.04-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.52.14-.17.19-.29.29-.49.1-.2.05-.37-.02-.52-.08-.15-.65-1.57-.89-2.15-.24-.57-.48-.49-.65-.5h-.56c-.19 0-.5.07-.77.37-.26.3-.1.0-1.01 1.01-.99 1.04-1.01 2.09-1.01 2.35 0 1.46 1.06 2.87 1.21 3.07.15.2 2.09 3.19 5.06 4.47.71.31 1.26.49 1.69.63.71.23 1.35.19 1.86.12.57-.09 1.74-.71 1.99-1.4.24-.69.24-1.28.17-1.41-.08-.13-.27-.2-.56-.35ZM12.05 21.5h-.01a9.52 9.52 0 0 1-4.86-1.33l-.35-.21-3.62.95.97-3.53-.23-.36A9.53 9.53 0 1 1 12.05 21.5Zm8.14-17.68A11.43 11.43 0 0 0 12.05 0C5.66 0 0.42 5.17.4 11.54c0 2.03.53 4.01 1.54 5.76L.04 24l6.83-1.79a11.5 11.5 0 0 0 5.18 1.3h.01c6.39 0 11.63-5.18 11.65-11.56a11.45 11.45 0 0 0-3.52-7.13Z" />
+    </svg>
+  );
+}
+
+function StickyActions() {
+  return (
+    <>
+      <div className="sticky-mobile-actions" aria-label="Quick contact actions">
+        <a
+          className="sticky-mobile-whatsapp"
+          href={groupWhatsAppUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <WhatsAppIcon /> WhatsApp
+        </a>
+        <Link className="sticky-mobile-quote" to="/contact">
+          Get a Quote <ArrowIcon />
+        </Link>
+      </div>
+      <a
+        className="floating-whatsapp"
+        href={groupWhatsAppUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat with REVRUN Logistics on WhatsApp"
+      >
+        <WhatsAppIcon />
+      </a>
+    </>
+  );
+}
+
 export default function App() {
   return (
     <>
       <ScrollReveal />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutGroupPage />} />
+        <Route path="/leadership" element={<LeadershipPage />} />
+        <Route path="/presence" element={<PresencePage />} />
+        <Route path="/sustainability" element={<SustainabilityPage />} />
+        <Route path="/businesses" element={<BusinessesPage />} />
+        <Route path="/businesses/verticals" element={<BusinessVerticalsPage />} />
+        <Route path="/news-insights" element={<NewsInsightsPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/transport-erp" element={<TransportERPPage />} />
+        <Route path="/logistics" element={<LogisticsHomePage />} />
         <Route
           path="/careers"
           element={
@@ -2644,6 +4175,7 @@ export default function App() {
         <Route path="/client-login" element={<PortalPlaceholder portal="CLIENT" />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <StickyActions />
     </>
   );
 }

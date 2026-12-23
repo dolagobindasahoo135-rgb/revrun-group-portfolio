@@ -1,0 +1,10 @@
+Options -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+
+# Serve real files normally. Unknown paths (including React Router pages)
+# should load the SPA entry point instead of returning a directory 403.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.html [L]
