@@ -3845,6 +3845,7 @@ function HomePage() {
       <main className="group-home">
         <GroupHero />
         <GroupCapabilityStrip />
+        <ClientFocus />
         <GroupCompanies />
         <BusinessVerticals />
         <TransportERPTeaser />
