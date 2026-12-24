@@ -1,35 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
-import warehouseCapabilitiesImage from "./assets/revrun-warehouse-capabilities.webp";
-import geminiHeroImage from "./assets/Gemini_Generated_Image_1989635cddc9fcca.png";
-import geminiWarehouseOperations from "./assets/Gemini_Generated_Image_70914c310d125c66.png";
-import heroImageThree from "./assets/img 3.png";
-
-// Keep the newly supplied REVRUN capabilities collage and restore the three
-// original homepage visuals as a rotating hero slideshow.
-const groupHeroImages = [
-  {
-    src: warehouseCapabilitiesImage,
-    alt: "REVRUN Logistics warehouse capabilities collage showing storage, inventory management, cross-docking, material handling and dispatch",
-    fit: "contain",
-  },
-  {
-    src: geminiHeroImage,
-    alt: "REVRUN branded logistics truck outside a warehouse facility",
-    fit: "cover",
-  },
-  {
-    src: heroImageThree,
-    alt: "Warehouse team member handling palletised goods during logistics operations",
-    fit: "cover",
-  },
-  {
-    src: geminiWarehouseOperations,
-    alt: "Large REVRUN warehouse interior with organised inventory and storage",
-    fit: "cover",
-  },
-];
-
+import groupHeroImage from "./assets/Gemini_Generated_Image_19507f8d4909df62.png";
 const groupWhatsAppUrl =
   "https://wa.me/?text=" +
   encodeURIComponent("Hello REVRUN Logistics, I would like a logistics quote.");
@@ -2850,111 +2821,59 @@ const groupInsights = [
 ];
 
 function GroupHero() {
-  const [activeHeroImage, setActiveHeroImage] = useState(0);
-
-  useEffect(() => {
-    groupHeroImages.forEach(({ src }) => {
-      const image = new window.Image();
-      image.src = src;
-    });
-
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let rotationTimer;
-    const syncRotation = () => {
-      if (rotationTimer) window.clearInterval(rotationTimer);
-      rotationTimer = undefined;
-      if (!motionPreference.matches) {
-        rotationTimer = window.setInterval(() => {
-          setActiveHeroImage((current) => (current + 1) % groupHeroImages.length);
-        }, 5000);
-      }
-    };
-
-    syncRotation();
-    motionPreference.addEventListener?.("change", syncRotation);
-    return () => {
-      if (rotationTimer) window.clearInterval(rotationTimer);
-      motionPreference.removeEventListener?.("change", syncRotation);
-    };
-  }, []);
-
-  const showPreviousHeroImage = () => {
-    setActiveHeroImage((current) => (current - 1 + groupHeroImages.length) % groupHeroImages.length);
-  };
-  const showNextHeroImage = () => {
-    setActiveHeroImage((current) => (current + 1) % groupHeroImages.length);
-  };
-
   return (
     <section className="group-hero" aria-labelledby="group-hero-title">
       <div className="group-hero-backdrop" aria-hidden="true" />
+
       <div className="page-width group-hero-layout">
-        <div className="group-hero-visual" data-reveal="left" aria-label="REVRUN logistics operations photo slideshow">
+        <div
+          className="group-hero-visual"
+          data-reveal="left"
+          aria-label="REVRUN logistics operations"
+        >
           <img
-            key={activeHeroImage}
             className="group-hero-image"
-            src={groupHeroImages[activeHeroImage].src}
-            alt={groupHeroImages[activeHeroImage].alt}
-            data-fit={groupHeroImages[activeHeroImage].fit}
-            fetchPriority={activeHeroImage === 0 ? "high" : "auto"}
+            src={groupHeroImage}
+            alt="REVRUN logistics and warehouse operations"
+            data-fit="cover"
+            fetchPriority="high"
           />
-          <button
-            className="group-hero-slider-arrow group-hero-slider-arrow--prev"
-            type="button"
-            onClick={showPreviousHeroImage}
-            aria-label="Show previous warehouse photo"
-          >
-            &#8249;
-          </button>
-          <button
-            className="group-hero-slider-arrow group-hero-slider-arrow--next"
-            type="button"
-            onClick={showNextHeroImage}
-            aria-label="Show next warehouse photo"
-          >
-            &#8250;
-          </button>
-          <div className="group-hero-slider-dots" role="group" aria-label="Choose warehouse photo">
-            {groupHeroImages.map((image, index) => (
-              <button
-                key={image.alt}
-                type="button"
-                className={`group-hero-slider-dot${index === activeHeroImage ? " is-active" : ""}`}
-                onClick={() => setActiveHeroImage(index)}
-                aria-label={`Show photo ${index + 1} of ${groupHeroImages.length}`}
-                aria-pressed={index === activeHeroImage}
-              />
-            ))}
-          </div>
-          <span className="group-hero-slider-count" aria-live="polite">
-            {String(activeHeroImage + 1).padStart(2, "0")} / {String(groupHeroImages.length).padStart(2, "0")}
-          </span>
         </div>
+
         <div className="group-hero-copy" data-reveal="right">
           <span className="eyebrow eyebrow-light">
             <span className="eyebrow-line" /> REVRUN GROUP OF COMPANIES
           </span>
+
           <h1 id="group-hero-title">
             Driving Growth.
             <span>Creating Opportunities.</span>
             Building the Future.
           </h1>
+
           <p>
             An emerging Indian business group committed to delivering excellence
             across industries through innovation, operational expertise and
             long-term partnerships.
           </p>
+
           <div className="group-hero-actions">
             <Link className="button button-red" to="/businesses">
               Explore Our Companies <ArrowIcon />
             </Link>
+
             <div className="group-hero-partnership-row">
               <Link className="button button-light-outline" to="/contact">
                 Start a Partnership <ArrowIcon />
               </Link>
+
               <div className="group-hero-caption">
                 <span className="group-hero-caption-mark">R</span>
-                <span>Diverse Businesses.<br />One Vision.</span>
+                <span>
+                  Diverse Businesses.
+                  <br />
+                  One Vision.
+                </span>
               </div>
             </div>
           </div>
@@ -2963,7 +2882,6 @@ function GroupHero() {
     </section>
   );
 }
-
 function GroupCapabilityStrip() {
   const capabilities = [
     ["network", "Confirmed group company", "Revrun Logistics Private Limited"],
