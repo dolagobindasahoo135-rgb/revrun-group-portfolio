@@ -1,9 +1,30 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
-import groupHeroImage from "./assets/Gemini_Generated_Image_19507f8d4909df62.png";
+import groupHeroCapabilities from "./assets/Gemini_Generated_Image_19507f8d4909df62.png";
+import groupHeroTruck from "./assets/Gemini_Generated_Image_1989635cddc9fcca.png";
+import groupHeroWarehouse from "./assets/Gemini_Generated_Image_499c4f31c1fe913d.png";
+import chandanPrasadPhoto from "./assets/chandan-prasad.png";
+import ratnadeepBanerjeePhoto from "./assets/ratnadeep-banerjee.png";
+
+const groupHeroSlides = [
+  {
+    src: groupHeroTruck,
+    alt: "REVRUN branded logistics truck outside a warehouse facility",
+  },
+  {
+    src: groupHeroWarehouse,
+    alt: "Organised warehouse inventory and storage operations",
+  },
+  {
+    src: groupHeroCapabilities,
+    alt: "REVRUN Logistics warehouse storage, inventory, cross-docking and dispatch capabilities",
+  },
+];
 const groupWhatsAppUrl =
-  "https://wa.me/?text=" +
-  encodeURIComponent("Hello REVRUN Logistics, I would like a logistics quote.");
+  "https://wa.me/919836881500?text=" +
+  encodeURIComponent(
+    "Hello REVRUN Group, I would like to enquire about your logistics and supply chain services. Please share more details."
+  );
 
 const services = [
   {
@@ -410,13 +431,48 @@ const infrastructure = [
 
 // Approximate city positions for locations approved for display by REVRUN.
 // These are city coordinates, not facility addresses.
+const coverageStates = [
+  "West Bengal",
+  "Odisha",
+  "Telangana",
+  "Tamil Nadu",
+  "Jharkhand",
+];
+
+// City markers are intentionally limited to the locations shown in the revised site map.
 const coverageLocations = [
-  { id: "siliguri", city: "Siliguri", type: "REVRUN", longitude: 88.3953, latitude: 26.7271, tooltipSide: "right" },
-  { id: "patna", city: "Patna", type: "REVRUN", longitude: 85.1376, latitude: 25.5941, tooltipSide: "left" },
-  { id: "kolkata", city: "Kolkata", type: "REVRUN", longitude: 88.3639, latitude: 22.5726, tooltipSide: "left" },
-  { id: "indore", city: "Indore", type: "REVRUN", longitude: 75.8577, latitude: 22.7196, tooltipSide: "left" },
-  { id: "hyderabad", city: "Hyderabad", type: "REVRUN", longitude: 78.4867, latitude: 17.385, tooltipSide: "right" },
-  { id: "chennai", city: "Chennai", type: "REVRUN", longitude: 80.2707, latitude: 13.0827, tooltipSide: "right" },
+  { id: "kolkata", city: "Kolkata", state: "West Bengal", longitude: 88.3639, latitude: 22.5726, tooltipSide: "left" },
+  { id: "bhubaneswar", city: "Bhubaneswar", state: "Odisha", longitude: 85.8245, latitude: 20.2961, tooltipSide: "right" },
+  { id: "ranchi", city: "Ranchi", state: "Jharkhand", longitude: 85.3096, latitude: 23.3441, tooltipSide: "left" },
+  { id: "hyderabad", city: "Hyderabad", state: "Telangana", longitude: 78.4867, latitude: 17.385, tooltipSide: "right" },
+  { id: "chennai", city: "Chennai", state: "Tamil Nadu", longitude: 80.2707, latitude: 13.0827, tooltipSide: "right" },
+];
+
+const geographicalFootprint = [
+  {
+    sector: "Automotive & Industrial",
+    clients: "CEAT and Kirloskar Pumps",
+    states: "West Bengal, Odisha, Telangana and Tamil Nadu",
+    services: "C&F and transportation",
+  },
+  {
+    sector: "FMCG",
+    clients: "Jovees, Godrej Consumer, Rasna and Dey's Medical",
+    states: "West Bengal",
+    services: "C&F and transportation",
+  },
+  {
+    sector: "Paints & Lubes",
+    clients: "Birla Opus, Macaw Paints, Indigo Paints and Asian Paints PPG",
+    states: "West Bengal, Jharkhand",
+    services: "C&F and transportation",
+  },
+  {
+    sector: "Ply",
+    clients: "Century Ply",
+    states: "West Bengal",
+    services: "C&F and transportation",
+  },
 ];
 
 const coverageMapProjection = {
@@ -498,6 +554,8 @@ const technologyItems = [
 
 const groupCompanies = [
   "Revrun Logistics Private Limited",
+  "Revrun Logistics Solution",
+  "RMR Agency",
 ];
 
 function Brand({ footer = false }) {
@@ -721,7 +779,7 @@ function Header() {
               Kolkata, West Bengal, India
             </span>
             <span className="top-info-coverage">Diversified Indian Business Group</span>
-            <a href="mailto:info@revrunlogistics.com">info@revrunlogistics.com</a>
+            <a href="mailto:info@revrungroup.com">info@revrungroup.com</a>
           </div>
         </div>
       </div>
@@ -755,7 +813,10 @@ function Header() {
             {navItems.map((item) => item.links ? (
               <details className="services-dropdown nav-dropdown" key={item.label}>
                 <summary aria-haspopup="true">
-                  {item.label}<span className="nav-chevron" aria-hidden="true" />
+                  {item.label}
+                  <svg className="nav-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="m5.5 7.5 4.5 4.5 4.5-4.5" />
+                  </svg>
                 </summary>
                 <div className="services-menu">
                   {item.links.map((link) => (
@@ -859,9 +920,7 @@ function ScrollReveal() {
 }
 
 function Hero() {
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    "Hello REVRUN Logistics, I would like to discuss a logistics requirement.",
-  )}`;
+  const whatsappUrl = groupWhatsAppUrl;
 
   return (
     <section className="hero">
@@ -1275,17 +1334,17 @@ function ServiceDetailPage({ service }) {
 function Coverage() {
   const [activeLocation, setActiveLocation] = useState(null);
   const selectedLocation =
-    coverageLocations.find((location) => location.id === activeLocation) ?? coverageLocations[2];
+    coverageLocations.find((location) => location.id === activeLocation) ?? coverageLocations[0];
 
   return (
     <section className="coverage-section" aria-labelledby="coverage-title">
       <div className="page-width coverage-layout">
         <div className="coverage-copy" data-reveal="left">
-          <span className="eyebrow eyebrow-light">PAN INDIA SERVICE COVERAGE</span>
-          <h2 id="coverage-title">Connecting India Through Reliable Logistics</h2>
+          <span className="eyebrow eyebrow-light">SELECTED-STATE SERVICE FOOTPRINT</span>
+          <h2 id="coverage-title">Connecting Five States Through Reliable Logistics</h2>
           <p>
-            From strategic locations to nationwide movement, REVRUN connects
-            businesses through coordinated logistics and supply-chain solutions.
+            The 2026 company presentation identifies client-linked logistics
+            activity across West Bengal, Odisha, Telangana, Tamil Nadu, Jharkhand. Markers show approximate city positions within those states.
           </p>
           <Link className="coverage-link" to="/contact">
             Connect with our team <ArrowIcon />
@@ -1295,7 +1354,7 @@ function Coverage() {
           <div className="coverage-map-toolbar">
             <div>
               <span>NETWORK OVERVIEW</span>
-              <strong>India · City-level coverage</strong>
+              <strong>Five states · City-level markers</strong>
             </div>
             <span className="coverage-map-status">Illustrative map</span>
           </div>
@@ -1324,7 +1383,7 @@ function Coverage() {
                     top: `${(position.y / coverageMapProjection.height) * 100}%`,
                     "--marker-delay": `${index * 180}ms`,
                   }}
-                  aria-label={`${location.type} network location at ${location.city}, approximate city position`}
+                  aria-label={`REVRUN footprint marker at ${location.city}, ${location.state}; approximate city position`}
                   aria-expanded={activeLocation === location.id}
                   onMouseEnter={() => setActiveLocation(location.id)}
                   onMouseLeave={() =>
@@ -1347,7 +1406,7 @@ function Coverage() {
                     }`}
                     aria-hidden={activeLocation !== location.id}
                   >
-                    <strong>{location.city}</strong>
+                    <strong>{location.city}, {location.state}</strong>
                     <small>Approximate city location</small>
                   </span>
                 </button>
@@ -1360,7 +1419,7 @@ function Coverage() {
           </div>
           <aside className="coverage-detail-panel" aria-live="polite">
             <span>Selected location</span>
-            <h3>{selectedLocation.city}</h3>
+            <h3>{selectedLocation.city}, {selectedLocation.state}</h3>
             <ul>
               <li><i className="is-confirmed" /> Warehousing coordination</li>
               <li><i className="is-confirmed" /> Transport coordination</li>
@@ -2265,7 +2324,7 @@ function Contact() {
       formData.get("message") || "No additional details provided.",
     ].join("\n");
     window.location.href =
-      `mailto:info@revrunlogistics.com?subject=${encodeURIComponent(subject)}` +
+      `mailto:info@revrungroup.com?subject=${encodeURIComponent(subject)}` +
       `&body=${encodeURIComponent(body)}`;
   }
 
@@ -2283,7 +2342,7 @@ function Contact() {
             <span className="contact-label">OFFICE &amp; OPERATIONAL LOCATION</span>
             <strong>REVRUN LOGISTICS PRIVATE LIMITED</strong>
             <span>Kolkata, West Bengal, India</span>
-            <a href="mailto:info@revrunlogistics.com">info@revrunlogistics.com</a>
+            <a href="mailto:info@revrungroup.com">info@revrungroup.com</a>
             <a
               className="contact-whatsapp"
               href="https://wa.me/?text=Hello%20REVRUN%20Logistics%2C%20I%20would%20like%20a%20logistics%20quote."
@@ -2397,7 +2456,7 @@ function Contact() {
             </button>
             <p className="form-note" id="quote-email-note">
               Submitting opens your email app with the request addressed to
-              info@revrunlogistics.com. Send the email to complete your enquiry.
+              info@revrungroup.com. Send the email to complete your enquiry.
             </p>
             <div className="privacy-notice" role="note">
               <strong>Privacy notice</strong>
@@ -2438,7 +2497,7 @@ const careerValues = [
   },
 ];
 
-const careersApplicationContact = { email: "info@revrunlogistics.com" };
+const careersApplicationContact = { email: "info@revrungroup.com" };
 
 const careerPathways = [
   {
@@ -2481,8 +2540,6 @@ function Careers() {
       "",
       "Message:",
       formData.get("message") || "Not provided",
-      "",
-      "I will attach my résumé before sending this email.",
     ].join("\n");
     window.location.href = `mailto:${careersApplicationContact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
@@ -2508,23 +2565,13 @@ function Careers() {
             <div className="careers-photo-frame">
               <img
                 className="careers-team-photo"
-                src="/group-media/careers/warehouse-team.jpg"
-                alt="Illustrative photograph of a warehouse team at work"
+                src="/group-media/careers/revrun-logistics-team.webp"
+                alt="Illustrative REVRUN-style logistics team collaborating in a warehouse"
                 loading="eager"
                 fetchPriority="high"
                 width="1400"
                 height="935"
               />
-              <div className="careers-operations-photo">
-                <img
-                  src="/infrastructure/warehouse-operations.jpg"
-                  alt="Illustrative warehouse storage and operations"
-                  loading="lazy"
-                  width="1400"
-                  height="933"
-                />
-                <span>Learning through operations</span>
-              </div>
             </div>
             <p className="careers-photo-note">
               Illustrative photography; images do not claim to depict REVRUN employees
@@ -2604,7 +2651,7 @@ function Careers() {
 
         <section className="careers-application" aria-labelledby="careers-application-title" data-reveal="up">
           <div className="careers-application-copy">
-            <span className="eyebrow eyebrow-light">Apply / share your profile</span>
+            <span className="eyebrow eyebrow-light">Career enquiry</span>
             <h3 id="careers-application-title">Take the first step.</h3>
             <p>
               Share your details and the area you are interested in. Your email app
@@ -2613,7 +2660,7 @@ function Careers() {
             <div className="careers-application-points">
               <div><strong>01</strong><span>Choose the opportunity that interests you.</span></div>
               <div><strong>02</strong><span>Tell us about your experience and preferred location.</span></div>
-              <div><strong>03</strong><span>Attach your résumé to the email before sending it.</span></div>
+              <div><strong>03</strong><span>Send your enquiry to the REVRUN team.</span></div>
             </div>
           </div>
           <form className="careers-application-form" onSubmit={handleApplicationEnquiry}>
@@ -2653,15 +2700,15 @@ function Careers() {
               Prepare Application Email <ArrowIcon />
             </button>
             <p className="careers-form-note">
-              This form opens your email app; it does not upload or store applications.
-              Please attach your résumé or CV to the email before sending.
+              This form prepares an email enquiry. No file upload or attachment is required.
+              Your message is sent only when you choose Send in your email app.
             </p>
           </form>
         </section>
 
         <section className="careers-life" aria-labelledby="careers-life-title" data-reveal="up">
           <div className="careers-life-image-wrap">
-            <img src="/group-media/careers/warehouse-team.jpg" alt="Illustrative workplace team photograph" loading="lazy" />
+            <img src="/group-media/careers/revrun-logistics-team.webp" alt="Illustrative logistics team collaborating in a warehouse" loading="lazy" />
           </div>
           <div>
             <span className="eyebrow">Life at REVRUN Group</span>
@@ -2675,7 +2722,7 @@ function Careers() {
               Connect with our team <ArrowIcon diagonal />
             </a>
             <p className="careers-photo-note careers-life-note">
-              Illustrative stock photography, not a representation of a confirmed Group event or facility.
+              Illustrative website photography; not a claim to depict confirmed REVRUN employees or a specific facility.
             </p>
           </div>
         </section>
@@ -2699,8 +2746,8 @@ function Footer() {
             <span className="footer-contact-label">Contact</span>
             <strong>REVRUN Group of Companies</strong>
             <span>Kolkata, West Bengal, India</span>
-            <a className="footer-email" href="mailto:info@revrunlogistics.com">
-              info@revrunlogistics.com
+            <a className="footer-email" href="mailto:info@revrungroup.com">
+              info@revrungroup.com
             </a>
             <Link className="footer-contact-link" to="/contact">
               Start a conversation <ArrowIcon diagonal />
@@ -2821,59 +2868,82 @@ const groupInsights = [
 ];
 
 function GroupHero() {
+  const [activeHeroImage, setActiveHeroImage] = useState(0);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionPreference.matches) return undefined;
+
+    const timer = window.setInterval(() => {
+      setActiveHeroImage((current) => (current + 1) % groupHeroSlides.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const showPreviousHeroImage = () => {
+    setActiveHeroImage((current) => (current - 1 + groupHeroSlides.length) % groupHeroSlides.length);
+  };
+  const showNextHeroImage = () => {
+    setActiveHeroImage((current) => (current + 1) % groupHeroSlides.length);
+  };
+
   return (
     <section className="group-hero" aria-labelledby="group-hero-title">
       <div className="group-hero-backdrop" aria-hidden="true" />
-
       <div className="page-width group-hero-layout">
-        <div
-          className="group-hero-visual"
-          data-reveal="left"
-          aria-label="REVRUN logistics operations"
-        >
+        <div className="group-hero-visual" data-reveal="left" aria-roledescription="carousel" aria-label="REVRUN logistics and warehouse image slideshow">
           <img
+            key={activeHeroImage}
             className="group-hero-image"
-            src={groupHeroImage}
-            alt="REVRUN logistics and warehouse operations"
-            data-fit="cover"
-            fetchPriority="high"
+            src={groupHeroSlides[activeHeroImage].src}
+            alt={groupHeroSlides[activeHeroImage].alt}
+            fetchPriority={activeHeroImage === 0 ? "high" : "auto"}
           />
+          <div className="group-hero-slider-controls">
+            <button type="button" className="group-hero-slider-arrow" onClick={showPreviousHeroImage} aria-label="Show previous image">‹</button>
+            <div className="group-hero-slider-dots" role="group" aria-label="Choose a hero image">
+              {groupHeroSlides.map((slide, index) => (
+                <button
+                  type="button"
+                  key={slide.alt}
+                  className={`group-hero-slider-dot${index === activeHeroImage ? " is-active" : ""}`}
+                  onClick={() => setActiveHeroImage(index)}
+                  aria-label={`Show image ${index + 1} of ${groupHeroSlides.length}`}
+                  aria-pressed={index === activeHeroImage}
+                />
+              ))}
+            </div>
+            <button type="button" className="group-hero-slider-arrow" onClick={showNextHeroImage} aria-label="Show next image">›</button>
+          </div>
+          <span className="group-hero-slider-count" aria-live="polite">
+            {String(activeHeroImage + 1).padStart(2, "0")} / {String(groupHeroSlides.length).padStart(2, "0")}
+          </span>
         </div>
-
         <div className="group-hero-copy" data-reveal="right">
           <span className="eyebrow eyebrow-light">
             <span className="eyebrow-line" /> REVRUN GROUP OF COMPANIES
           </span>
-
           <h1 id="group-hero-title">
             Driving Growth.
             <span>Creating Opportunities.</span>
             Building the Future.
           </h1>
-
           <p>
             An emerging Indian business group committed to delivering excellence
             across industries through innovation, operational expertise and
             long-term partnerships.
           </p>
-
           <div className="group-hero-actions">
             <Link className="button button-red" to="/businesses">
               Explore Our Companies <ArrowIcon />
             </Link>
-
             <div className="group-hero-partnership-row">
               <Link className="button button-light-outline" to="/contact">
                 Start a Partnership <ArrowIcon />
               </Link>
-
               <div className="group-hero-caption">
                 <span className="group-hero-caption-mark">R</span>
-                <span>
-                  Diverse Businesses.
-                  <br />
-                  One Vision.
-                </span>
+                <span>Diverse Businesses.<br />One Vision.</span>
               </div>
             </div>
           </div>
@@ -2934,6 +3004,12 @@ function GroupAbout() {
             business partners. At Revrun Group, we believe long-term success is
             built on trust, performance, innovation and strong relationships.
           </p>
+          <p>
+            REVRUN Logistics draws on the experience of its parent business,
+            M/s. Lokenath Agency, founded by Late Mr. Tapan Banerjee in 2004.
+            Trust, reliability and transparency remain central to the company's
+            approach to sustainable growth.
+          </p>
           <Link className="text-link" to="/businesses">Discover our company <ArrowIcon /></Link>
         </div>
       </div>
@@ -2976,9 +3052,28 @@ function GroupCompanies() {
             </Link>
           </div>
         </article>
+        <div className="group-additional-companies" aria-label="Additional REVRUN Group business listings">
+          <article className="group-additional-company-card">
+            <span className="group-additional-company-mark">RL</span>
+            <div>
+              <span className="group-company-sector">ADDITIONAL GROUP BUSINESS</span>
+              <h3>Revrun Logistics Solution</h3>
+              <p>Company profile and service details will be added after the official information is confirmed.</p>
+            </div>
+          </article>
+          <article className="group-additional-company-card">
+            <span className="group-additional-company-mark">RMR</span>
+            <div>
+              <span className="group-company-sector">ADDITIONAL GROUP BUSINESS</span>
+              <h3>RMR Agency</h3>
+              <p>Company profile and service details will be added after the official information is confirmed.</p>
+            </div>
+          </article>
+        </div>
         <p className="group-company-note">
-          Only confirmed operating companies are presented as active Group
-          businesses.
+          Revrun Logistics Private Limited is shown as the confirmed operating company.
+          Revrun Logistics Solution and RMR Agency are listed as additional Group businesses;
+          their service profiles will be published when approved details are available.
         </p>
       </div>
     </section>
@@ -3048,6 +3143,58 @@ function GroupStrength() {
           ))}
         </div>
       </div>
+      <div className="page-width group-resource-block" data-reveal="up">
+        <div className="group-resource-heading">
+          <span className="eyebrow eyebrow-light">Resource strength · 2026 presentation</span>
+          <h3>Capability Built Around People, Space and Fleet.</h3>
+        </div>
+        <div className="group-resource-stats">
+          <article><strong>179,850</strong><span>sq. ft. warehousing footprint across India</span></article>
+          <article><strong>15</strong><span>corporate entities served</span></article>
+          <article><strong>154</strong><span>vehicles: 4 EV, 20 owned and 130 associate</span></article>
+          <article><strong>73</strong><span>team members: 26 white-collar and 47 blue-collar</span></article>
+        </div>
+        <p className="group-resource-note">Figures are reproduced from the REVRUN company presentation (2026).</p>
+        <div className="group-kpi-heading">
+          <span className="eyebrow eyebrow-light">KPI focus areas</span>
+          <p>Priority mix shown in the 2026 presentation.</p>
+        </div>
+        <div className="group-kpi-list">
+          {[
+            ["Stock accuracy", 35],
+            ["Inbound & outbound compliance", 25],
+            ["Reporting & MIS", 20],
+            ["FMFO / FIFO adherence", 15],
+            ["Clean & lean infrastructure", 5],
+          ].map(([label, value]) => (
+            <div className="group-kpi-item" key={label}>
+              <div><span>{label}</span><strong>{value}%</strong></div>
+              <span className="group-kpi-track"><i style={{ width: `${value}%` }} /></span>
+            </div>
+          ))}
+        </div>
+        <div className="group-operations-focus">
+          <div className="group-kpi-heading">
+            <span className="eyebrow eyebrow-light">Operational focus areas</span>
+            <p>Service and process priorities from the presentation.</p>
+          </div>
+          <div className="group-operations-focus-grid">
+            {[
+              ["Last-mile execution", "Track shipments through delivery completion."],
+              ["5S and inventory discipline", "Use 5S, FMFO / FIFO and stock-control practices."],
+              ["ERP-capable teams", "Professional manpower familiar with SAP, JDE and Oracle environments."],
+              ["Safety compliance", "Safety procedures, PPE awareness and operational risk assessment."],
+              ["Digital operations", "WMS, vehicle tracking, TMS and e-POD support where required."],
+              ["SLA and TMS adherence", "Timely delivery, material and vehicle hygiene, driver compliance and troubleshooting."],
+            ].map(([title, description]) => (
+              <article key={title} className="group-operations-focus-item">
+                <h4>{title}</h4>
+                <p>{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -3064,11 +3211,11 @@ function VisionMissionValues() {
           <div className="group-purpose-grid">
             <article className="group-purpose-card group-purpose-vision" data-reveal="up">
               <span>OUR VISION</span>
-              <h3>To become a respected and diversified Indian business group, recognized for operational excellence, innovation and sustainable growth across industries.</h3>
+              <h3>To be the most preferred and efficient service provider across industries, simplifying lives through logistics and technological innovations.</h3>
             </article>
             <article className="group-purpose-card group-purpose-mission" data-reveal="up" style={{ "--reveal-delay": "90ms" }}>
               <span>OUR MISSION</span>
-              <h3>To build successful businesses that deliver value to customers, create opportunities for employees and partners, and contribute positively to economic development.</h3>
+              <h3>To provide quality service and auto-pilot operations through innovative logistics planning, professional management and cost-effective operations.</h3>
             </article>
           </div>
           <div className="group-values-grid">
@@ -3114,9 +3261,43 @@ function Leadership() {
               </article>
             ))}
           </div>
-          <p className="group-leadership-profile-note">
-            Named profiles will be added when approved leadership details are available.
-          </p>
+          <div className="group-directors-grid" aria-label="REVRUN Group directors">
+            <article className="group-director-card">
+              <div className="group-director-photo-wrap">
+                <img src={chandanPrasadPhoto} alt="Chandan Prasad, Director of REVRUN Group" loading="lazy" />
+              </div>
+              <div className="group-director-info">
+                <span className="group-director-role">DIRECTOR</span>
+                <h3>Chandan Prasad</h3>
+                <p>
+                  Brings years of logistics leadership experience, including
+                  senior positions at Godrej and Borosil. His focus is on
+                  addressing the operational challenges faced by the industry.
+                </p>
+                <a href="https://www.linkedin.com/in/chandan-prasad-ba37b546/" target="_blank" rel="noreferrer">
+                  View LinkedIn profile <ArrowIcon diagonal />
+                </a>
+              </div>
+            </article>
+            <article className="group-director-card">
+              <div className="group-director-photo-wrap">
+                <img className="ratnadeep-director-photo" src={ratnadeepBanerjeePhoto} alt="Ratnadeep Banerjee, Director of REVRUN Group" loading="lazy" />
+              </div>
+              <div className="group-director-info">
+                <span className="group-director-role">DIRECTOR</span>
+                <h3>Ratnadeep Banerjee</h3>
+                <p>
+                  Developed his understanding of the logistics sector and East
+                  India geography through industry experience and family guidance,
+                  helping build a solution-oriented chain of standard operating
+                  procedures.
+                </p>
+                <a href="https://www.linkedin.com/in/ratnadeep-banerjee-b2945383/" target="_blank" rel="noreferrer">
+                  View LinkedIn profile <ArrowIcon diagonal />
+                </a>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>
@@ -3124,78 +3305,67 @@ function Leadership() {
 }
 
 function GroupPresence() {
-  const [hoveredLocation, setHoveredLocation] = useState(null);
-  const [focusedLocation, setFocusedLocation] = useState(null);
-  const [selectedLocation, setSelectedLocation] = useState(null);
-  const activeLocation = focusedLocation || hoveredLocation || selectedLocation;
-
   return (
     <section className="group-presence-section section-pad" id="our-presence">
       <div className="page-width group-presence-layout">
         <div className="group-presence-copy" data-reveal="left">
-          <span className="eyebrow">Our presence</span>
-          <h2>Expanding Our Reach.<br /><span>Strengthening Our Network.</span></h2>
+          <span className="eyebrow">Geographical footprint · 2026 presentation</span>
+          <h2>Five States.<br /><span>Connected Operations.</span></h2>
           <p>
-            Revrun Logistics supports the Group's operating foundation with
-            logistics coordination across multiple Indian states. Our wider
-            network is developed through operating locations and logistics partners.
+            The 2026 company presentation identifies client-linked activity across
+            West Bengal, Odisha, Telangana, Tamil Nadu, Jharkhand.
+            The map keeps the focus on the state footprint without large city labels.
           </p>
-          <div className="group-city-list">
-            {coverageLocations.map((location) => (
-              <button
-                type="button"
-                key={location.id}
-                className={`group-city-chip${activeLocation === location.id ? " is-active" : ""}`}
-                aria-pressed={selectedLocation === location.id}
-                onMouseEnter={() => setHoveredLocation(location.id)}
-                onMouseLeave={() => setHoveredLocation(null)}
-                onFocus={() => setFocusedLocation(location.id)}
-                onBlur={() => setFocusedLocation(null)}
-                onClick={() => setSelectedLocation(
-                  selectedLocation === location.id ? null : location.id,
-                )}
-              >
-                {location.city}
-              </button>
+          <div className="group-city-list" aria-label="States in the published geographical footprint">
+            {coverageStates.map((state) => (
+              <span className="group-city-chip" key={state}>{state}</span>
             ))}
           </div>
         </div>
         <div className="group-presence-map-wrap" data-reveal="right">
-          <div className="group-map-controls">
-            <span>Approximate city locations</span>
-          </div>
-          <div className="group-presence-map" role="group" aria-label="Illustrative map of India with approximate network city markers">
-            <img src="/maps/india-states.svg" alt="Illustrative map of Indian state boundaries" loading="lazy" width={coverageMapProjection.width} height={coverageMapProjection.height} />
+          <div className="group-map-controls"><span>Selected state footprint</span></div>
+          <div className="group-presence-map" role="img" aria-label="Illustrative India map with unlabelled markers for selected locations in West Bengal, Odisha, Jharkhand, Telangana and Tamil Nadu.">
+            <img src="/maps/india-states.svg" alt="" aria-hidden="true" loading="lazy" width={coverageMapProjection.width} height={coverageMapProjection.height} />
             {coverageLocations.map((location, index) => {
               const position = projectCoverageLocation(location);
               return (
-                <button
-                  type="button"
+                <span
                   key={location.id}
-                  className={`group-map-marker${activeLocation === location.id ? " is-active" : ""}`}
+                  className="group-map-marker"
                   style={{ left: `${(position.x / coverageMapProjection.width) * 100}%`, top: `${(position.y / coverageMapProjection.height) * 100}%`, "--marker-delay": `${index * 120}ms` }}
-                  aria-label={location.city}
-                  aria-pressed={selectedLocation === location.id}
-                  onMouseEnter={() => setHoveredLocation(location.id)}
-                  onMouseLeave={() => setHoveredLocation(null)}
-                  onFocus={() => setFocusedLocation(location.id)}
-                  onBlur={() => setFocusedLocation(null)}
-                  onClick={() => setSelectedLocation(
-                    selectedLocation === location.id ? null : location.id,
-                  )}
+                  aria-hidden="true"
                 >
                   <span className="group-map-pulse" />
-                  <span className={`group-map-tooltip is-${location.tooltipSide}`} aria-hidden="true">
-                    {location.city}
-                  </span>
-                </button>
+                </span>
               );
             })}
           </div>
           <p className="group-map-note">
-            Markers show approximate city coordinates and do not represent confirmed
-            office, warehouse or facility addresses.
+            State coverage follows the 2026 presentation. Markers are illustrative and do not identify
+            confirmed office, warehouse or facility addresses.
           </p>
+        </div>
+      </div>
+      <div className="page-width group-footprint-table-section" data-reveal="up">
+        <div className="group-footprint-table-heading">
+          <span className="eyebrow">Client-wise presence</span>
+          <h3>Sector Experience Across the Network.</h3>
+          <p>Sector, client and state coverage reproduced from the 2026 presentation.</p>
+        </div>
+        <div className="group-footprint-table-scroll">
+          <table className="group-footprint-table">
+            <thead><tr><th>Industry</th><th>Clients named in presentation</th><th>States</th><th>Services</th></tr></thead>
+            <tbody>
+              {geographicalFootprint.map((item) => (
+                <tr key={item.sector}>
+                  <th scope="row">{item.sector}</th>
+                  <td>{item.clients}</td>
+                  <td>{item.states}</td>
+                  <td>{item.services}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -3299,8 +3469,8 @@ function GroupCareersTeaser() {
         </div>
         <div className="group-careers-image">
           <img
-            src="/group-media/careers/warehouse-team.jpg"
-            alt="Illustrative workplace team photograph"
+            src="/group-media/careers/revrun-logistics-team.webp"
+            alt="Illustrative logistics team collaborating in a warehouse"
             loading="lazy"
           />
         </div>
@@ -3391,7 +3561,7 @@ function GroupContact() {
       payload.message,
     ].join("\n");
     if (!contactEndpoint) {
-      window.location.href = `mailto:info@revrunlogistics.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:info@revrungroup.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       setSubmissionState("success");
       setSubmissionMessage("Your email draft is ready. Review and send it from your email application.");
       return;
@@ -3417,7 +3587,7 @@ function GroupContact() {
       console.error("REVRUN Group contact submission failed.", error);
       setSubmissionState("error");
       setSubmissionMessage(
-        "We couldn't submit your enquiry. Please try again or email info@revrunlogistics.com.",
+        "We couldn't submit your enquiry. Please try again or email info@revrungroup.com.",
       );
     }
   }
@@ -3430,9 +3600,10 @@ function GroupContact() {
           <p>For business enquiries, partnerships, vendor proposals and career enquiries, connect with our team.</p>
           <div className="group-contact-details">
             <span>BUSINESS ENQUIRIES</span>
-            <a href="mailto:info@revrunlogistics.com">info@revrunlogistics.com</a>
-            <a className="group-contact-whatsapp" href={groupWhatsAppUrl} target="_blank" rel="noreferrer">
-              <WhatsAppIcon /> Chat on WhatsApp
+            <a href="mailto:info@revrungroup.com">info@revrungroup.com</a>
+            <a className="group-contact-whatsapp" href={groupWhatsAppUrl} target="_blank" rel="noreferrer" aria-label="Chat with REVRUN Group on WhatsApp">
+              <WhatsAppIcon />
+              <strong>Chat on WhatsApp</strong>
             </a>
             <span className="group-contact-location">Kolkata, West Bengal, India</span>
           </div>
@@ -3474,7 +3645,7 @@ function GroupContact() {
           <p className="group-contact-note">
             {contactEndpoint
               ? "Your enquiry will be sent to the configured contact endpoint."
-              : "This form opens a draft in your email application addressed to info@revrunlogistics.com. It does not send or store your enquiry automatically."}
+              : "This form opens a draft in your email application addressed to info@revrungroup.com. It does not send or store your enquiry automatically."}
           </p>
         </form>
       </div>
@@ -3485,44 +3656,44 @@ function GroupContact() {
 const transportErpFeatures = [
   {
     number: "01",
-    title: "Bookings & LR management",
-    description: "Plan customer bookings, generate LR / bilty records and keep shipment information organised.",
+    title: "Customer & booking management",
+    description: "Maintain customer details and organise booking entries and shipment references.",
     icon: "inventory",
   },
   {
     number: "02",
-    title: "Dispatch & trip operations",
+    title: "LR & invoice records",
+    description: "Keep LR / bilty records linked with invoice-wise shipment details and totals.",
+    icon: "boxes",
+  },
+  {
+    number: "03",
+    title: "Dispatch & trip planning",
     description: "Coordinate dispatches, vehicle allocation, trip progress and proof-of-delivery follow-up.",
     icon: "route",
   },
   {
-    number: "03",
-    title: "Fleet & vehicle records",
-    description: "Keep vehicle details, running costs, service schedules and document-expiry information together.",
+    number: "04",
+    title: "Fleet & driver management",
+    description: "Maintain vehicle, transporter and driver records for day-to-day operations.",
     icon: "truck",
   },
   {
-    number: "04",
-    title: "Driver & team management",
-    description: "Organise driver information, advances and operational responsibilities with role-based access in mind.",
-    icon: "network",
-  },
-  {
     number: "05",
-    title: "Billing & business reports",
-    description: "Bring freight billing, customer balances, expenses and operating reports into a more connected workflow.",
+    title: "Billing, expenses & MIS",
+    description: "Organise billing, operating expenses and management information reports.",
     icon: "consulting",
   },
   {
     number: "06",
-    title: "Branch-wise control",
-    description: "Support transport businesses with company, branch and user-level access arrangements.",
+    title: "Company, branch & user access",
+    description: "Support company and branch structures with role-based staff access.",
     icon: "shield",
   },
 ];
 
 const transportErpMailto =
-  "mailto:info@revrunlogistics.com?subject=" +
+  "mailto:info@revrungroup.com?subject=" +
   encodeURIComponent("REVRUN Transport ERP - Demo / Quotation Enquiry") +
   "&body=" +
   encodeURIComponent(
@@ -3537,39 +3708,57 @@ function TransportERPTeaser() {
           <span className="eyebrow">A REVRUN technology initiative</span>
           <h2 id="transport-erp-teaser-title">Transport operations.<br /><span>One connected ERP.</span></h2>
           <p>
-            We are developing our own Transport ERP software to help transport
-            businesses bring bookings, LR records, dispatch, fleet activity and
-            business reporting into one organised workspace.
+            Our in-house Transport ERP is being developed to organise bookings,
+            LR and invoice records, dispatch, fleet activity, billing and branch-wise
+            operations in one connected workspace.
           </p>
           <div className="transport-erp-tags">
-            <span>Transport ERP</span><span>Fleet operations</span><span>Branch-wise workflows</span>
+            <span>Transport ERP</span><span>Fleet &amp; drivers</span><span>Branch-wise workflows</span>
           </div>
           <div className="transport-erp-actions">
             <Link className="button button-red" to="/transport-erp">Explore Transport ERP <ArrowIcon /></Link>
             <a className="transport-erp-secondary-link" href={transportErpMailto}>Request a demo / quotation <ArrowIcon /></a>
           </div>
-          <p className="transport-erp-development-note">Product in development. Final features, integrations and availability will be confirmed as the platform progresses.</p>
+          <p className="transport-erp-development-note">Product in development. The modules shown are planned capabilities, not a claim that every feature is currently live.</p>
         </div>
         <div className="transport-erp-teaser-panel" data-reveal="right">
           <div className="transport-erp-panel-top">
             <div><span className="transport-erp-panel-kicker">REVRUN WORKSPACE</span><strong>Transport operations overview</strong></div>
             <span className="transport-erp-status">IN DEVELOPMENT</span>
           </div>
-          <div className="transport-erp-panel-metrics">
-            <div><span>Bookings</span><strong>01</strong><small>Order workflow</small></div>
-            <div><span>Dispatch</span><strong>02</strong><small>Trip coordination</small></div>
-            <div><span>Fleet</span><strong>03</strong><small>Vehicle records</small></div>
+          <div className="transport-erp-showcase-grid">
+            <div className="transport-erp-laptop" aria-label="Illustrative laptop view of a transport ERP dashboard">
+              <div className="transport-erp-laptop-screen">
+                <div className="transport-erp-ui-topbar"><span className="transport-erp-ui-brand-mark">R</span><strong>REVFLEET ERP</strong><span className="transport-erp-ui-user">●</span></div>
+                <div className="transport-erp-ui-layout">
+                  <aside className="transport-erp-ui-sidebar">
+                    <span className="is-active">Overview</span><span>Bookings</span><span>LR Records</span><span>Dispatch</span><span>Fleet</span><span>Reports</span>
+                  </aside>
+                  <div className="transport-erp-ui-main">
+                    <div className="transport-erp-ui-heading"><strong>Operations dashboard</strong><span>Workspace preview</span></div>
+                    <div className="transport-erp-ui-stats">
+                      <div><small>Bookings</small><strong>—</strong></div>
+                      <div><small>Dispatch</small><strong>—</strong></div>
+                      <div><small>Vehicles</small><strong>—</strong></div>
+                    </div>
+                    <div className="transport-erp-ui-chart"><span>Shipment activity</span><div className="transport-erp-ui-bars"><i /><i /><i /><i /><i /><i /><i /><i /></div></div>
+                    <div className="transport-erp-ui-table"><i /><i /><i /></div>
+                  </div>
+                </div>
+              </div>
+              <div className="transport-erp-laptop-base"><span /></div>
+            </div>
+            <div className="transport-erp-feature-list">
+              <span className="transport-erp-feature-list-kicker">KEY FEATURES</span>
+              {transportErpFeatures.map((feature) => (
+                <div className="transport-erp-feature-row" key={feature.number}>
+                  <span>{feature.number}</span>
+                  <strong>{feature.title}</strong>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="transport-erp-panel-list">
-            {[
-              ["LR & shipment records", "Document workflow"],
-              ["Vehicle & driver records", "Fleet operations"],
-              ["Billing & MIS reports", "Business visibility"],
-            ].map(([title, subtitle]) => (
-              <div key={title}><span className="transport-erp-check">✓</span><span><strong>{title}</strong><small>{subtitle}</small></span><span className="transport-erp-panel-arrow">↗</span></div>
-            ))}
-          </div>
-          <span className="transport-erp-panel-footnote">Illustrative product direction — not a live software dashboard.</span>
+          <span className="transport-erp-panel-footnote">Illustrative interface only — not a live dashboard or production screenshot.</span>
         </div>
       </div>
     </section>
@@ -3636,7 +3825,7 @@ function PresencePage() {
     <GroupStandalonePage
       eyebrow="Our network"
       title="Expanding Our Reach. Strengthening Our Network."
-      description="Explore the cities associated with our wider logistics coordination network. Map markers are approximate and are not confirmed facility addresses."
+      description="Explore the five states identified in REVRUN's 2026 client-wise geographical footprint. Map markers are approximate city positions, not confirmed facility addresses."
     >
       <GroupPresence />
       <GroupStrength />
@@ -3821,7 +4010,7 @@ const privacyPolicyPage = {
       title: "Scope and contact",
       paragraphs: [
         "This notice applies to the public REVRUN Group of Companies website. The currently confirmed operating company featured on the website is Revrun Logistics Private Limited. The website lists Kolkata, West Bengal, India as its contact location. Confirm the full legal entity details, registered postal address and appropriate privacy contact before publishing a final policy.",
-        "For a business enquiry, the website currently lists info@revrunlogistics.com. A dedicated privacy or grievance contact has not been supplied.",
+        "For a business enquiry, the website currently lists info@revrungroup.com. A dedicated privacy or grievance contact has not been supplied.",
       ],
     },
     {
@@ -3834,7 +4023,7 @@ const privacyPolicyPage = {
     {
       title: "What happens when you request a quote",
       paragraphs: [
-        "Selecting “Prepare quote request” opens your email application with a draft addressed to info@revrunlogistics.com. The website does not send the message automatically, submit the form to a website server or store its fields. You can review or change the draft before choosing whether to send it.",
+        "Selecting “Prepare quote request” opens your email application with a draft addressed to info@revrungroup.com. The website does not send the message automatically, submit the form to a website server or store its fields. You can review or change the draft before choosing whether to send it.",
         "If you send the email, REVRUN can use the information in it to review and respond to your business enquiry. Your email providers and REVRUN’s email service may process or retain the message. The specific email provider, retention period and internal access practices require confirmation.",
       ],
     },
@@ -3856,7 +4045,7 @@ const privacyPolicyPage = {
       title: "Retention, security and requests",
       paragraphs: [
         "Because the quote form is handled as an email draft, this website does not keep a copy of the form submission. After you send an email, its retention and handling depend on the email systems used by you and REVRUN. The company’s retention schedule, access controls, security measures and deletion or request-handling procedures have not been provided and are not represented here.",
-        "For a question about an enquiry you have emailed, contact info@revrunlogistics.com. The company should confirm the appropriate privacy contact and applicable request process before making specific response-time, deletion or legal-rights commitments.",
+        "For a question about an enquiry you have emailed, contact info@revrungroup.com. The company should confirm the appropriate privacy contact and applicable request process before making specific response-time, deletion or legal-rights commitments.",
       ],
     },
   ],

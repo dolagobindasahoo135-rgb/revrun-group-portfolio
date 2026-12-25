@@ -14121,3 +14121,373 @@ body {
   }
 }
 
+
+
+/* REVRUN Group homepage hero slideshow controls */
+.group-home .group-hero-slider-controls {
+  position: absolute;
+  z-index: 3;
+  left: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255,255,255,.23);
+  border-radius: 999px;
+  background: rgba(8, 24, 37, .62);
+  backdrop-filter: blur(10px);
+}
+.group-home .group-hero-slider-arrow {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  font: inherit;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.group-home .group-hero-slider-arrow:hover,
+.group-home .group-hero-slider-arrow:focus-visible {
+  background: var(--red);
+  transform: translateY(-1px);
+}
+.group-home .group-hero-slider-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.group-home .group-hero-slider-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.55);
+  cursor: pointer;
+  transition: width .2s ease, background .2s ease;
+}
+.group-home .group-hero-slider-dot.is-active {
+  width: 22px;
+  border-radius: 99px;
+  background: #ff6671;
+}
+.group-home .group-hero-slider-count {
+  position: absolute;
+  z-index: 3;
+  right: 22px;
+  bottom: 27px;
+  padding: 7px 10px;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.26);
+  border-radius: 999px;
+  background: rgba(8, 24, 37, .58);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+/* Directors */
+.group-directors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+}
+.group-director-card {
+  min-width: 0;
+  overflow: hidden;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 5px;
+}
+.group-director-photo-wrap {
+  height: 225px;
+  overflow: hidden;
+  background: #e9edf0;
+}
+.group-director-photo-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.group-director-info {
+  padding: 18px;
+}
+.group-director-role {
+  color: #ff7b83;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .15em;
+}
+.group-director-info h3 {
+  margin: 7px 0 9px;
+  color: #fff;
+  font-size: 19px;
+  letter-spacing: -.025em;
+}
+.group-director-info p {
+  min-height: 112px;
+  margin: 0 0 14px;
+  color: rgba(255,255,255,.78);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.group-director-info a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ff858d;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.group-director-info a:hover { color: #fff; }
+.group-director-info a svg { width: 13px; height: 13px; }
+
+/* Resource figures and KPI priorities from the 2026 presentation */
+.group-resource-block {
+  margin-top: 58px;
+  padding: clamp(22px, 3.5vw, 38px);
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.16);
+}
+.group-resource-heading h3 {
+  max-width: 680px;
+  margin: 9px 0 24px;
+  color: #fff;
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -.04em;
+}
+.group-resource-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.group-resource-stats article {
+  min-height: 132px;
+  padding: 18px;
+  background: rgba(255,255,255,.07);
+  border-top: 2px solid #ff6974;
+}
+.group-resource-stats strong {
+  display: block;
+  color: #fff;
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -.05em;
+}
+.group-resource-stats span {
+  display: block;
+  margin-top: 8px;
+  color: rgba(255,255,255,.78);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.group-resource-note {
+  margin: 14px 0 28px;
+  color: rgba(255,255,255,.58);
+  font-size: 10px;
+}
+.group-kpi-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 13px;
+}
+.group-kpi-heading p {
+  margin: 0;
+  color: rgba(255,255,255,.65);
+  font-size: 11px;
+}
+.group-kpi-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 24px;
+}
+.group-kpi-item > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  color: rgba(255,255,255,.84);
+  font-size: 11px;
+}
+.group-kpi-item strong { color: #fff; }
+.group-kpi-track {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255,255,255,.15);
+}
+.group-kpi-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e32332, #ff858d);
+}
+
+/* PDF-derived client-wise geographical footprint */
+.group-footprint-table-section {
+  margin-top: 44px;
+}
+.group-footprint-table-heading {
+  margin-bottom: 18px;
+}
+.group-footprint-table-heading h3 {
+  margin: 8px 0 7px;
+  color: var(--navy);
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -.04em;
+}
+.group-footprint-table-heading p {
+  margin: 0;
+  color: var(--body);
+  font-size: 12px;
+}
+.group-footprint-table-scroll {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #dfe5e3;
+  box-shadow: 0 12px 32px rgba(16,36,55,.045);
+}
+.group-footprint-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.group-footprint-table th,
+.group-footprint-table td {
+  padding: 15px 17px;
+  border-bottom: 1px solid #e8ecea;
+  color: #53636c;
+  font-size: 12px;
+  line-height: 1.6;
+  vertical-align: top;
+}
+.group-footprint-table thead th {
+  color: #fff;
+  background: #142d42;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.group-footprint-table tbody th {
+  width: 17%;
+  color: #142d42;
+  font-weight: 800;
+}
+.group-footprint-table tbody tr:last-child th,
+.group-footprint-table tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 900px) {
+  .group-resource-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .group-directors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .group-home .group-hero-slider-controls { left: 10px; bottom: 10px; gap: 7px; padding: 5px 6px; }
+  .group-home .group-hero-slider-arrow { width: 27px; height: 27px; }
+  .group-home .group-hero-slider-count { right: 10px; bottom: 15px; font-size: 9px; }
+  .group-directors-grid,
+  .group-resource-stats,
+  .group-kpi-list { grid-template-columns: 1fr; }
+  .group-director-photo-wrap { height: 260px; }
+  .group-director-info p { min-height: 0; }
+  .group-kpi-heading { display: block; }
+  .group-kpi-heading p { margin-top: 6px; }
+  .group-footprint-table-section { margin-top: 30px; }
+}
+
+.group-operations-focus {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,.15);
+}
+.group-operations-focus-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.group-operations-focus-item {
+  min-height: 112px;
+  padding: 15px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.12);
+}
+.group-operations-focus-item h4 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-size: 12px;
+}
+.group-operations-focus-item p {
+  margin: 0;
+  color: rgba(255,255,255,.68);
+  font-size: 10px;
+  line-height: 1.65;
+}
+@media (max-width: 900px) {
+  .group-operations-focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .group-operations-focus-grid { grid-template-columns: 1fr; }
+}
+
+/* REVRUN WHATSAPP CONTACT UPDATE */
+.group-contact-details .group-contact-whatsapp {
+  display: inline-flex !important;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 18px;
+  color: #126b3a !important;
+  background: #eaf8ef;
+  border: 1px solid #b8dfc5;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+  box-shadow: 0 5px 16px rgba(18, 107, 58, 0.08);
+}
+
+.group-contact-details .group-contact-whatsapp svg {
+  display: block;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px;
+  flex: 0 0 22px;
+  fill: currentColor;
+}
+
+.group-contact-whatsapp-number {
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+.group-contact-details .group-contact-whatsapp:hover {
+  background: #dff3e6;
+  border-color: #8ec9a2;
+  transform: translateY(-1px);
+}
+
+/* Ratnadeep Banerjee portrait crop adjustment */
+.group-director-photo-wrap img.ratnadeep-director-photo {
+  object-position: center top;
+  transform: translateY(-26px) scale(1.08);
+  transform-origin: center top;
+}
