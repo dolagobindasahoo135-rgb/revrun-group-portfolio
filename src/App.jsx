@@ -860,7 +860,7 @@ function Header() {
                 >
                   Employee / Branch Login <ArrowIcon diagonal />
                 </a>
-                <Link to="/hr-login">HR Login <ArrowIcon /></Link>
+                <a href="https://hrms.revrungroup.com/" target="_blank" rel="noreferrer">HR Login <ArrowIcon /></a>
                 <Link to="/client-login">Client Login <ArrowIcon /></Link>
               </div>
             </details>
@@ -2775,7 +2775,7 @@ function Footer() {
           <Link to="/contact">Contact Us</Link>
           <span className="footer-links-subheading">Portals</span>
           <a href="https://lr.revrungroup.com/" target="_blank" rel="noreferrer">Employee / Branch Login</a>
-          <Link to="/hr-login">HR Login</Link>
+          <a href="https://hrms.revrungroup.com/" target="_blank" rel="noreferrer">HR Login</a>
           <Link to="/client-login">Client Login</Link>
           <span className="footer-links-subheading">Legal</span>
           <Link to="/privacy-policy">Privacy Policy</Link>
