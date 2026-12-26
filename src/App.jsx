@@ -3032,10 +3032,15 @@ function GroupCompanies() {
           </p>
         </div>
         <article className="group-company-feature" data-reveal="up">
-          <div className="group-company-feature-visual">
-            <div className="group-company-feature-logo">R</div>
-            <span>CONFIRMED GROUP COMPANY</span>
-          </div>
+         <div className="group-company-feature-visual">
+  <img
+    className="group-company-feature-image"
+    src="/a_crisp_high_detail_wide_landscape_photo_graphic.png"
+    alt="REVRUN Logistics warehouse and supply chain operations"
+    loading="lazy"
+  />
+  
+</div>
           <div className="group-company-feature-content">
             <span className="group-company-sector">LOGISTICS &amp; SUPPLY CHAIN</span>
             <h3>Revrun Logistics Private Limited</h3>
