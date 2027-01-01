@@ -437,15 +437,22 @@ const coverageStates = [
   "Telangana",
   "Tamil Nadu",
   "Jharkhand",
+  "Assam",
+  "Manipur",
+  "Maharashtra"
 ];
 
 // City markers are intentionally limited to the locations shown in the revised site map.
 const coverageLocations = [
+
   { id: "kolkata", city: "Kolkata", state: "West Bengal", longitude: 88.3639, latitude: 22.5726, tooltipSide: "left" },
   { id: "bhubaneswar", city: "Bhubaneswar", state: "Odisha", longitude: 85.8245, latitude: 20.2961, tooltipSide: "right" },
   { id: "ranchi", city: "Ranchi", state: "Jharkhand", longitude: 85.3096, latitude: 23.3441, tooltipSide: "left" },
   { id: "hyderabad", city: "Hyderabad", state: "Telangana", longitude: 78.4867, latitude: 17.385, tooltipSide: "right" },
   { id: "chennai", city: "Chennai", state: "Tamil Nadu", longitude: 80.2707, latitude: 13.0827, tooltipSide: "right" },
+  { id: "guwahati", city: "Guwahati", state: "Assam", longitude: 91.7362, latitude: 26.1445, tooltipSide: "left" },
+  { id: "imphal", city: "Imphal", state: "Manipur", longitude: 93.9368, latitude: 24.8170, tooltipSide: "left" },
+  { id: "nagpur", city: "Nagpur", state: "Maharashtra", longitude: 79.0882, latitude: 21.1458, tooltipSide: "right" }
 ];
 
 const geographicalFootprint = [
@@ -3061,24 +3068,22 @@ function GroupCompanies() {
           <article className="group-additional-company-card">
             <span className="group-additional-company-mark">RL</span>
             <div>
-              <span className="group-company-sector">ADDITIONAL GROUP BUSINESS</span>
+              <span className="group-company-sector">GOODS TRANSPORT AGENCY (GTA)</span>
               <h3>Revrun Logistics Solution</h3>
-              <p>Company profile and service details will be added after the official information is confirmed.</p>
+              <p>Road-freight and goods-transport services as a Goods Transport Agency (GTA). Eligible GTA supplies may use the 5% GST option without input tax credit (ITC), or the 18% option with full ITC, subject to the applicable conditions and selected tax option.</p>
             </div>
           </article>
           <article className="group-additional-company-card">
             <span className="group-additional-company-mark">RMR</span>
             <div>
-              <span className="group-company-sector">ADDITIONAL GROUP BUSINESS</span>
+              <span className="group-company-sector">TRANSPORT &amp; DISTRIBUTION</span>
               <h3>RMR Agency</h3>
-              <p>Company profile and service details will be added after the official information is confirmed.</p>
+              <p>Transport agency and distribution operations, supporting road movement coordination, fleet deployment and delivery execution.</p>
             </div>
           </article>
         </div>
         <p className="group-company-note">
-          Revrun Logistics Private Limited is shown as the confirmed operating company.
-          Revrun Logistics Solution and RMR Agency are listed as additional Group businesses;
-          their service profiles will be published when approved details are available.
+          Revrun Logistics Solution focuses on Goods Transport Agency (GTA) road-freight services, with GST applied under the option and conditions applicable to each supply. RMR Agency supports transport and distribution operations.
         </p>
       </div>
     </section>
@@ -3154,12 +3159,12 @@ function GroupStrength() {
           <h3>Capability Built Around People, Space and Fleet.</h3>
         </div>
         <div className="group-resource-stats">
-          <article><strong>179,850</strong><span>sq. ft. warehousing footprint across India</span></article>
-          <article><strong>15</strong><span>corporate entities served</span></article>
-          <article><strong>154</strong><span>vehicles: 4 EV, 20 owned and 130 associate</span></article>
-          <article><strong>73</strong><span>team members: 26 white-collar and 47 blue-collar</span></article>
+          <article><strong>2,00,000+</strong><span>sq. ft. warehousing footprint across India</span></article>
+          <article><strong>30+</strong><span>corporate entities served</span></article>
+          <article><strong>300+</strong><span>vehicles across EV, owned and associate fleets</span></article>
+          <article><strong>150+</strong><span>team members across white-collar and blue-collar operations</span></article>
         </div>
-        <p className="group-resource-note">Figures are reproduced from the REVRUN company presentation (2026).</p>
+        <p className="group-resource-note">Updated operating figures supplied by REVRUN Group.</p>
         <div className="group-kpi-heading">
           <span className="eyebrow eyebrow-light">KPI focus areas</span>
           <p>Priority mix shown in the 2026 presentation.</p>
@@ -3315,12 +3320,8 @@ function GroupPresence() {
       <div className="page-width group-presence-layout">
         <div className="group-presence-copy" data-reveal="left">
           <span className="eyebrow">Geographical footprint · 2026 presentation</span>
-          <h2>Five States.<br /><span>Connected Operations.</span></h2>
-          <p>
-            The 2026 company presentation identifies client-linked activity across
-            West Bengal, Odisha, Telangana, Tamil Nadu, Jharkhand.
-            The map keeps the focus on the state footprint without large city labels.
-          </p>
+          <h2>Eight States.<br /><span>Connected Operations.</span></h2>
+          <p>The Group's stated geographical footprint includes West Bengal, Odisha, Telangana, Tamil Nadu, Jharkhand, Assam, Manipur, Maharashtra. City markers highlight selected locations including Kolkata, Bhubaneswar, Ranchi, Hyderabad, Chennai, Guwahati, Imphal and Nagpur.</p>
           <div className="group-city-list" aria-label="States in the published geographical footprint">
             {coverageStates.map((state) => (
               <span className="group-city-chip" key={state}>{state}</span>
@@ -3329,7 +3330,7 @@ function GroupPresence() {
         </div>
         <div className="group-presence-map-wrap" data-reveal="right">
           <div className="group-map-controls"><span>Selected state footprint</span></div>
-          <div className="group-presence-map" role="img" aria-label="Illustrative India map with unlabelled markers for selected locations in West Bengal, Odisha, Jharkhand, Telangana and Tamil Nadu.">
+          <div className="group-presence-map" role="img" aria-label="Illustrative India map showing selected locations across West Bengal, Odisha, Telangana, Tamil Nadu, Jharkhand, Assam, Manipur, Maharashtra, including Guwahati, Imphal and Nagpur. Markers are approximate and are not facility-address pins.">
             <img src="/maps/india-states.svg" alt="" aria-hidden="true" loading="lazy" width={coverageMapProjection.width} height={coverageMapProjection.height} />
             {coverageLocations.map((location, index) => {
               const position = projectCoverageLocation(location);
@@ -3345,10 +3346,7 @@ function GroupPresence() {
               );
             })}
           </div>
-          <p className="group-map-note">
-            State coverage follows the 2026 presentation. Markers are illustrative and do not identify
-            confirmed office, warehouse or facility addresses.
-          </p>
+          <p className="group-map-note">The map displays selected coverage locations. Markers are illustrative and do not identify confirmed office, warehouse or facility addresses.</p>
         </div>
       </div>
       <div className="page-width group-footprint-table-section" data-reveal="up">
